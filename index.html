@@ -1343,16 +1343,164 @@
       }
       .no-print { display: none !important; }
     }
+
+    /* ===== AUTH GATE, QUOTA TRACKER & MOBILE RESPONSIVE ===== */
+    body.app-locked header.topbar,
+    body.app-locked main.workspace-grid {
+      display: none !important;
+    }
+
+    body.app-locked {
+      background: radial-gradient(circle at top left, #1e3a8a 0%, #0f172a 55%, #7f1d1d 100%);
+    }
+
+    .quota-pill {
+      background: rgba(22, 163, 74, 0.25);
+      border: 1.5px solid rgba(134, 239, 172, 0.65);
+      color: #dcfce7;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .quota-pill:hover { filter: brightness(1.12); }
+    .quota-pill.warn {
+      background: rgba(245, 158, 11, 0.28);
+      border-color: rgba(253, 224, 71, 0.75);
+      color: #fef9c3;
+    }
+    .quota-pill.empty {
+      background: rgba(239, 68, 68, 0.32);
+      border-color: rgba(252, 165, 165, 0.85);
+      color: #fee2e2;
+    }
+
+    .quota-bar-track {
+      width: 100%;
+      height: 14px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0 8px;
+    }
+    .quota-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #22c55e, #16a34a);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+    .quota-bar-fill.warn { background: linear-gradient(90deg, #f59e0b, #d97706); }
+    .quota-bar-fill.empty { background: linear-gradient(90deg, #ef4444, #b91c1c); }
+
+    .edu-goal-strip {
+      background: linear-gradient(90deg, #eff6ff 0%, #f0fdf4 100%);
+      border: 1px solid #bfdbfe;
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: #1e3a8a;
+      line-height: 1.45;
+      margin-top: 10px;
+    }
+
+    .mobile-editor-tabs {
+      display: none;
+    }
+
+    @media (max-width: 768px) {
+      header.topbar {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 10px 12px;
+        gap: 8px;
+      }
+      .brand-text h1 { font-size: 16px; }
+      .mission-tabs {
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        padding-bottom: 2px;
+      }
+      .mission-tab {
+        padding: 7px 10px;
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      .header-actions {
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .icon-btn, .user-pill, .quota-pill {
+        padding: 6px 9px;
+        font-size: 11.5px;
+      }
+      main.workspace-grid {
+        padding: 8px;
+        gap: 10px;
+      }
+      .stage-viewport { height: 420px; }
+      .telemetry-bar {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .controls-bar {
+        flex-wrap: wrap;
+      }
+      .ctrl-btn {
+        padding: 10px 12px;
+        font-size: 13px;
+      }
+      .mobile-editor-tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        padding: 8px;
+        background: #f1f5f9;
+        border-bottom: 1px solid var(--border-soft);
+      }
+      .mob-ed-tab {
+        border: none;
+        background: transparent;
+        padding: 9px;
+        border-radius: 9px;
+        font-size: 13px;
+        font-weight: 800;
+        color: #475569;
+        cursor: pointer;
+      }
+      .mob-ed-tab.active {
+        background: #fff;
+        color: #0f172a;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
+      }
+      .editor-panel {
+        display: flex;
+        flex-direction: column;
+        min-height: 460px;
+      }
+      .palette-col {
+        border-right: none;
+      }
+      .editor-panel.mob-show-ws .palette-col { display: none; }
+      .editor-panel.mob-show-pal .workspace-col { display: none; }
+      .dash-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .report-charts-grid { grid-template-columns: 1fr; }
+      .kazanim-grid { grid-template-columns: 1fr; }
+      .modal-card.wide { padding: 16px; }
+    }
   </style>
 </head>
-<body>
+<body class="app-locked">
   <!-- TOP NAVIGATION BAR -->
   <header class="topbar">
     <div class="brand">
       <div class="brand-icon">🫀</div>
       <div class="brand-text">
-        <h1>Dolaşım Sistemi Robot Simülasyonu</h1>
-        <p>7. Sınıf Fen Bilimleri • Blok Tabanlı Kodlama Laboratuvarı</p>
+        <h1>KardiyoBot — Dolaşım Sistemi Simülasyonu</h1>
+        <p>7. Sınıf Fen Bilimleri • Blok Tabanlı Robotik Laboratuvarı</p>
       </div>
     </div>
 
@@ -1372,20 +1520,29 @@
     </nav>
 
     <div class="header-actions">
-      <button class="user-pill" id="activeGroupPill" title="Grup No değiştir veya giriş ekranını aç">
-        👥 <span id="activeGroupLabel">Grup Seçilmedi</span>
+      <button class="quota-pill" id="quotaPillBtn" title="Günlük kullanım kotanızı ve hesap bilgilerinizi görüntüleyin">
+        ⚡ Kalan Hak: <span id="quotaPillText">15 / 15</span>
+      </button>
+      <button class="user-pill" id="activeGroupPill" title="Hesap ve Grup Bilgileri">
+        👥 <span id="activeGroupLabel">Giriş Yapılmadı</span>
+      </button>
+      <button class="icon-btn" id="openGoalBtn" title="Eğitsel Amaç ve MEB 7. Sınıf Kazanımları">
+        🎯 Hedef
       </button>
       <button class="icon-btn" id="openMyReportBtn" title="Grafikli Öğrenci / Grup Karnesini Gör">
         📊 Karnem
       </button>
-      <button class="icon-btn" id="openTeacherBtn" title="Öğretmen Paneli ve Excel Raporları">
-        👩‍🏫 Öğretmen
+      <button class="icon-btn" id="openTeacherBtn" style="display:none;" title="Öğretmen Paneli ve Excel Raporları">
+        👩‍🏫 Öğretmen Paneli
       </button>
       <button class="icon-btn" id="toggleLabelsBtn" title="Harita üzerindeki organ etiketlerini aç/kapat">
         🏷️ Etiketler: Açık
       </button>
       <button class="icon-btn" id="toggleSoundBtn" title="Ses efektlerini aç/kapat">
         🔊 Ses: Açık
+      </button>
+      <button class="icon-btn" id="headerLogoutBtn" title="Güvenli Oturum Kapatma">
+        🚪 Çıkış
       </button>
     </div>
   </header>
@@ -1478,7 +1635,11 @@
     </section>
 
     <!-- RIGHT: BLOCK CODING EDITOR -->
-    <section class="editor-panel">
+    <section class="editor-panel mob-show-pal" id="editorPanel">
+      <div class="mobile-editor-tabs">
+        <button class="mob-ed-tab active" id="mobTabPal">🧩 Blok Paleti</button>
+        <button class="mob-ed-tab" id="mobTabWs">🛠️ Çalışma Alanı</button>
+      </div>
       <!-- Block Palette -->
       <aside class="palette-col">
         <div class="col-header">
@@ -1604,72 +1765,125 @@
     </div>
   </div>
 
-  <!-- ENTRY PORTAL MODAL (ÖĞRENCİ GRUP NO + ÖĞRETMEN GİRİŞ / ÜYE OL) -->
+  <!-- AUTH GATE MODAL (ZORUNLU GİRİŞ / KAYIT — ÖĞRENCİ GRUP NO & ÖĞRETMEN) -->
   <div class="modal-backdrop open" id="entryModal">
     <div class="modal-card entry-card">
-      <div style="display:flex; align-items:center; justify-content:space-between;">
-        <h2 style="margin:0; font-size:20px;">🫀 Hoş Geldiniz!</h2>
-        <span class="db-badge" id="entryDbBadge">💾 Yerel / Bulut Hazır</span>
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <h2 style="margin:0; font-size:20px;">🫀 KardiyoBot Laboratuvarı</h2>
+        <span class="db-badge" id="entryDbBadge">☁️ Bulut Veritabanı</span>
       </div>
-      <p style="margin:6px 0 0; font-size:13px; color:#475569;">
-        Dolaşım Sistemi Robot Simülasyonuna başlamak için <strong>Öğrenci (Grup No)</strong> veya <strong>Öğretmen</strong> girişi yapın.
-      </p>
+      <div class="edu-goal-strip">
+        <strong>🎯 Eğitsel Hedef:</strong> 7. Sınıf Fen Bilimleri <em>Büyük ve Küçük Kan Dolaşımı</em> kazanımlarını blok tabanlı kodlama (algoritma, döngü, koşul, hata ayıklama) ile etkileşimli öğrenme.
+      </div>
 
       <div class="portal-tabs">
-        <button class="portal-tab active" id="tabStudentPortal">👩‍🔬 Öğrenci Girişi</button>
-        <button class="portal-tab" id="tabTeacherPortal">👩‍🏫 Öğretmen Girişi</button>
+        <button class="portal-tab active" id="tabAuthLogin">🔐 Giriş Yap</button>
+        <button class="portal-tab" id="tabAuthRegister">📝 Kayıt Ol</button>
       </div>
 
-      <!-- Öğrenci Girişi Formu -->
-      <div id="studentPortalPane">
-        <div class="auth-msg" id="studentAuthMsg"></div>
-        <div class="form-group">
-          <label for="inpGroupNo">Grup No *</label>
-          <input type="text" id="inpGroupNo" class="form-input" placeholder="Örn: Grup 1 veya 7A-Grup 3" />
-        </div>
-        <div class="form-group">
-          <label for="inpClassName">Sınıf / Şube</label>
-          <input type="text" id="inpClassName" class="form-input" placeholder="Örn: 7-A" value="7-A" />
-        </div>
-        <div class="form-group">
-          <label for="inpStudentNames">Grup Üyeleri (İsteğe Bağlı)</label>
-          <input type="text" id="inpStudentNames" class="form-input" placeholder="Örn: Zeynep, Kerem, Elif" />
-        </div>
-        <button class="modal-btn primary" id="studentStartBtn" style="width:100%; margin-top:6px;">
-          🚀 Simülasyona Başla
-        </button>
-      </div>
+      <div class="auth-msg" id="unifiedAuthMsg"></div>
 
-      <!-- Öğretmen Girişi / Üye Ol Formu -->
-      <div id="teacherPortalPane" style="display:none;">
+      <!-- Kayıt Ol Ek Alanları -->
+      <div id="authRegisterFields" style="display:none;">
         <div class="sub-tabs">
-          <button class="sub-tab active" id="subTeacherLogin">🔐 Giriş Yap</button>
-          <button class="sub-tab" id="subTeacherRegister">📝 Üye Ol</button>
-        </div>
-        <div class="auth-msg" id="teacherAuthMsg"></div>
-
-        <div id="teacherRegisterFields" style="display:none;">
-          <div class="form-group">
-            <label for="inpTeacherName">Ad Soyad *</label>
-            <input type="text" id="inpTeacherName" class="form-input" placeholder="Örn: Ayşe Yılmaz" />
-          </div>
-          <div class="form-group">
-            <label for="inpTeacherSchool">Okul Adı (İsteğe Bağlı)</label>
-            <input type="text" id="inpTeacherSchool" class="form-input" placeholder="Örn: Atatürk Ortaokulu" />
-          </div>
+          <button class="sub-tab active" id="roleStudentBtn">👩‍🔬 Öğrenci (Grup)</button>
+          <button class="sub-tab" id="roleTeacherBtn">👩‍🏫 Öğretmen</button>
         </div>
 
         <div class="form-group">
-          <label for="inpTeacherEmail">E-posta Adresi *</label>
-          <input type="email" id="inpTeacherEmail" class="form-input" placeholder="ogretmen@okul.k12.tr" />
+          <label for="inpAuthName">Ad Soyad / Grup Üyeleri *</label>
+          <input type="text" id="inpAuthName" class="form-input" placeholder="Örn: Zeynep, Kerem (veya Ayşe Yılmaz)" />
         </div>
-        <div class="form-group">
-          <label for="inpTeacherPass">Şifre *</label>
-          <input type="password" id="inpTeacherPass" class="form-input" placeholder="En az 4 karakter" />
+
+        <div id="studentRegExtra">
+          <div style="display:grid; grid-template-columns: 1.2fr 0.8fr; gap:10px;">
+            <div class="form-group">
+              <label for="inpAuthGroupNo">Grup No *</label>
+              <input type="text" id="inpAuthGroupNo" class="form-input" placeholder="Örn: Grup 1" />
+            </div>
+            <div class="form-group">
+              <label for="inpAuthClass">Sınıf / Şube</label>
+              <input type="text" id="inpAuthClass" class="form-input" value="7-A" placeholder="7-A" />
+            </div>
+          </div>
         </div>
-        <button class="modal-btn primary" id="teacherSubmitBtn" style="width:100%; margin-top:6px;">
-          🔐 Öğretmen Paneline Giriş Yap
-        </button>
+
+        <div id="teacherRegExtra" style="display:none;">
+          <div class="form-group">
+            <label for="inpAuthSchool">Okul Adı (İsteğe Bağlı)</label>
+            <input type="text" id="inpAuthSchool" class="form-input" placeholder="Örn: Atatürk Ortaokulu" />
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="inpAuthEmail">E-posta Adresi *</label>
+        <input type="email" id="inpAuthEmail" class="form-input" placeholder="ornek@okul.k12.tr" autocomplete="email" />
+      </div>
+      <div class="form-group">
+        <label for="inpAuthPass">Şifre (En az 6 karakter) *</label>
+        <input type="password" id="inpAuthPass" class="form-input" placeholder="••••••" autocomplete="current-password" />
+      </div>
+
+      <button class="modal-btn primary" id="unifiedAuthSubmitBtn" style="width:100%; margin-top:4px;">
+        🚀 Oturum Aç ve Laboratuvara Gir
+      </button>
+      <p style="margin:10px 0 0; font-size:11.5px; color:#64748b; text-align:center;">
+        🔒 Uygulama yalnızca kayıtlı kullanıcılara açıktır. Günlük simülasyon kotası: <strong>Öğrenci 15</strong> / <strong>Öğretmen 50</strong> deneme.
+      </p>
+    </div>
+  </div>
+
+  <!-- QUOTA & ACCOUNT MODAL (KULLANIM KOTAM & HESAP BİLGİLERİ) -->
+  <div class="modal-backdrop" id="quotaModal">
+    <div class="modal-card entry-card">
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <h2 style="margin:0; font-size:19px;">⚡ Kullanım Kotam ve Hesabım</h2>
+        <span class="db-badge" id="quotaModalBadge">Günlük Kota</span>
+      </div>
+      <p style="margin:6px 0 12px; font-size:13px; color:#475569;" id="quotaUserInfo">Hesap bilgileri yükleniyor...</p>
+
+      <div class="score-box" style="text-align:left;">
+        <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:800;">
+          <span>Bugün Kullanılan Hak</span>
+          <span id="quotaDetailNumbers">0 / 15</span>
+        </div>
+        <div class="quota-bar-track">
+          <div class="quota-bar-fill" id="quotaBarFill" style="width: 0%;"></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:12px; color:#475569; font-weight:700;">
+          <span id="quotaRemainingText">Kalan Hak: 15</span>
+          <span>Yenilenme: Yarın 00:00 (TSİ)</span>
+        </div>
+      </div>
+
+      <p id="quotaExceededNotice" style="display:none; background:#fef2f2; border:1px solid #fecaca; color:#991b1b; padding:10px; border-radius:10px; font-size:12.5px; font-weight:700; margin-top:12px;">
+        ⚠️ Günlük simülasyon çalıştırma limitinize ulaştınız. Yeni haklarınız gece yarısı (00:00 TSİ) otomatik olarak yenilenecektir.
+      </p>
+
+      <div class="modal-actions" style="margin-top:16px;">
+        <button class="modal-btn secondary" id="quotaModalLogoutBtn">🚪 Oturumu Kapat</button>
+        <button class="modal-btn primary" id="quotaModalCloseBtn">Tamam</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EDUCATIONAL GOAL MODAL (EĞİTSEL HEDEF & KAZANIMLAR) -->
+  <div class="modal-backdrop" id="goalModal">
+    <div class="modal-card entry-card">
+      <h2 style="margin:0 0 8px; font-size:20px;">🎯 Eğitsel Amaç ve Öğrenme Çıktıları</h2>
+      <p style="font-size:13px; color:#334155; line-height:1.55;">
+        <strong>KardiyoBot</strong>, 7. sınıf öğrencilerinin soyut bulabildiği <strong>Büyük ve Küçük Kan Dolaşımı</strong> mekanizmasını somut bir robot simülasyonu ve blok tabanlı kodlama ile kalıcı biçimde öğrenmelerini hedefler.
+      </p>
+      <div class="science-summary" style="margin-top:10px;">
+        <strong>📚 Hedeflenen Kazanımlar:</strong><br/>
+        • Kalbin odacıkları (sağ/sol kulakçık ve karıncık) ile temiz/kirli kan ayrımını kavrama.<br/>
+        • Büyük kan dolaşımında vücut hücrelerinde O₂/CO₂ madde alışverişini modelleme.<br/>
+        • Küçük kan dolaşımında akciğerlerde gaz değişimini uygulama.<br/>
+        • Bilgi işlemsel düşünme: algoritma kurma, döngü (tekrarla), koşul (eğer) ve anlık hata ayıklama (debugging).
+      </div>
+      <div class="modal-actions">
+        <button class="modal-btn primary" id="goalModalCloseBtn">Anladım</button>
       </div>
     </div>
   </div>
@@ -2769,8 +2983,22 @@
 
     async function runSimulation() {
       if (sim.running) return;
+      if (!appSession.user) {
+        lockAppAndShowAuth();
+        return;
+      }
       if (workspaceBlocks.length === 0) {
         showToast('Çalışma alanı boş! Soldaki blok paletinden blok ekleyerek algoritmanı oluştur.', 'info');
+        return;
+      }
+
+      // Kullanıcı başı günlük kullanım kotası kontrolü
+      const qCheck = await DataStore.checkQuota();
+      if (!qCheck.ok) {
+        if (qCheck.quota) updateQuotaUI(qCheck.quota);
+        playErrorSound();
+        showToast(qCheck.error || 'Günlük simülasyon kullanım kotanız doldu!', 'error');
+        openQuotaModal();
         return;
       }
 
@@ -2885,22 +3113,22 @@
     switchMission(1);
 
     /* =========================================================================
-       6. DATASTORE (VERCEL POSTGRES API + LOCALSTORAGE FALLBACK),
-          AUTH, TEACHER DASHBOARD, EXCEL (.XLS) EXPORT & REPORT CARD CHARTS
+       6. DATASTORE (VERCEL POSTGRES API + HTTPONLY SESSIONS + DAILY QUOTA),
+          AUTH GATE, TEACHER DASHBOARD, EXCEL (.XLS) EXPORT & REPORT CARD CHARTS
        ========================================================================= */
     const LS_KEYS = {
-      teachers: 'dolasim_teachers_v1',
+      users: 'kardiyobot_users_v2',
       groups: 'dolasim_groups_v1',
       attempts: 'dolasim_attempts_v1',
-      activeGroup: 'dolasim_active_group_v1',
-      activeTeacher: 'dolasim_active_teacher_v1'
+      activeUser: 'kardiyobot_active_user_v2'
     };
 
     const appSession = {
-      group: null,   // { groupNo, className, studentNames }
-      teacher: null, // { full_name, email, school_name }
-      dbMode: 'local', // 'vercel-postgres' | 'local'
-      teacherAuthMode: 'login' // 'login' | 'register'
+      user: null,    // { id, full_name, email, role, group_no, class_name, school_name, daily_limit }
+      quota: { dailyLimit: 15, usedToday: 0, remaining: 15, exceeded: false, resetLabel: 'Yarın 00:00 (TSİ)' },
+      dbMode: 'vercel-postgres',
+      authMode: 'login',   // 'login' | 'register'
+      regRole: 'student'   // 'student' | 'teacher'
     };
 
     function lsGet(key, fallback) {
@@ -2919,52 +3147,191 @@
     }
 
     function updateDbBadges() {
-      const text = appSession.dbMode === 'vercel-postgres' ? '☁️ Vercel Postgres Bağlı' : '💾 Yerel Veritabanı (Tarayıcı)';
+      const text = appSession.dbMode === 'vercel-postgres' ? '☁️ Vercel Postgres (Neon)' : '💾 Yerel Veritabanı';
       const b1 = document.getElementById('entryDbBadge');
       const b2 = document.getElementById('dashDbBadge');
       if (b1) b1.textContent = text;
       if (b2) b2.textContent = text;
     }
 
-    const DataStore = {
-      async registerGroup(groupObj) {
-        // Save locally first
-        const groups = lsGet(LS_KEYS.groups, []);
-        const now = new Date().toISOString();
-        const idx = groups.findIndex(g => g.group_no.toLowerCase() === groupObj.groupNo.toLowerCase());
-        if (idx >= 0) {
-          groups[idx].student_names = groupObj.studentNames || groups[idx].student_names;
-          groups[idx].class_name = groupObj.className || groups[idx].class_name;
-          groups[idx].last_active_at = now;
-        } else {
-          groups.push({
-            group_no: groupObj.groupNo,
-            student_names: groupObj.studentNames || '',
-            class_name: groupObj.className || '7. Sınıf',
-            created_at: now,
-            last_active_at: now
-          });
-        }
-        lsSet(LS_KEYS.groups, groups);
+    function computeLocalQuota(user) {
+      const limit = Number(user?.daily_limit || (user?.role === 'teacher' ? 50 : 15));
+      const today = new Date().toISOString().slice(0, 10);
+      const attempts = lsGet(LS_KEYS.attempts, []);
+      const usedToday = attempts.filter(a =>
+        (a.user_email === user?.email || a.group_no === user?.group_no) &&
+        String(a.created_at || '').slice(0, 10) === today
+      ).length;
+      const remaining = Math.max(0, limit - usedToday);
+      return { period: 'daily', dailyLimit: limit, usedToday, remaining, exceeded: remaining <= 0, resetLabel: 'Yarın 00:00 (TSİ)' };
+    }
 
-        // Try cloud API
+    function updateQuotaUI(quota) {
+      if (!quota) return;
+      appSession.quota = quota;
+      const pill = document.getElementById('quotaPillBtn');
+      const txt = document.getElementById('quotaPillText');
+      if (txt) txt.textContent = `${quota.remaining} / ${quota.dailyLimit}`;
+      if (pill) {
+        pill.classList.remove('warn', 'empty');
+        if (quota.remaining <= 0) pill.classList.add('empty');
+        else if (quota.remaining <= Math.max(3, Math.floor(quota.dailyLimit * 0.25))) pill.classList.add('warn');
+      }
+
+      const pct = Math.min(100, Math.round((quota.usedToday / Math.max(1, quota.dailyLimit)) * 100));
+      const fill = document.getElementById('quotaBarFill');
+      if (fill) {
+        fill.style.width = pct + '%';
+        fill.classList.remove('warn', 'empty');
+        if (quota.remaining <= 0) fill.classList.add('empty');
+        else if (pct >= 75) fill.classList.add('warn');
+      }
+      const det = document.getElementById('quotaDetailNumbers');
+      if (det) det.textContent = `${quota.usedToday} / ${quota.dailyLimit}`;
+      const rem = document.getElementById('quotaRemainingText');
+      if (rem) rem.textContent = `Kalan Hak: ${quota.remaining}`;
+      const notice = document.getElementById('quotaExceededNotice');
+      if (notice) notice.style.display = quota.exceeded ? 'block' : 'none';
+    }
+
+    const DataStore = {
+      async checkSession() {
+        try {
+          const res = await fetch('/api/me', { credentials: 'same-origin' });
+          if (res.ok) {
+            const json = await res.json();
+            if (json.ok && json.user) {
+              appSession.dbMode = 'vercel-postgres';
+              updateDbBadges();
+              return { ok: true, user: json.user, quota: json.quota };
+            }
+          }
+          if (res.status === 401) {
+            appSession.dbMode = 'vercel-postgres';
+            updateDbBadges();
+            return { ok: false };
+          }
+        } catch {}
+
+        // Offline / local fallback
+        appSession.dbMode = 'local';
+        updateDbBadges();
+        const saved = lsGet(LS_KEYS.activeUser, null);
+        if (saved && saved.email) {
+          return { ok: true, user: saved, quota: computeLocalQuota(saved) };
+        }
+        return { ok: false };
+      },
+
+      async authenticate(action, data) {
+        try {
+          const res = await fetch('/api/auth', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action, ...data })
+          });
+          const json = await res.json();
+          if (res.ok && json.ok) {
+            appSession.dbMode = 'vercel-postgres';
+            updateDbBadges();
+            return { ok: true, user: json.user, quota: json.quota };
+          }
+          if (res.status !== 503 && res.status !== 404) {
+            return { ok: false, error: json.error || 'İşlem başarısız.' };
+          }
+        } catch {}
+
+        // LocalStorage fallback
+        appSession.dbMode = 'local';
+        updateDbBadges();
+        const users = lsGet(LS_KEYS.users, []);
+        const email = data.email.trim().toLowerCase();
+
+        if (action === 'register') {
+          if (users.some(u => u.email === email)) {
+            return { ok: false, error: 'Bu e-posta adresi zaten kayıtlı.' };
+          }
+          const user = {
+            id: Date.now(),
+            full_name: data.fullName,
+            email,
+            role: data.role === 'teacher' ? 'teacher' : 'student',
+            group_no: data.groupNo || '',
+            class_name: data.className || '7-A',
+            school_name: data.schoolName || '',
+            daily_limit: data.role === 'teacher' ? 50 : 15,
+            password: btoa(unescape(encodeURIComponent(data.password)))
+          };
+          users.push(user);
+          lsSet(LS_KEYS.users, users);
+          if (user.role === 'student' && user.group_no) {
+            const groups = lsGet(LS_KEYS.groups, []);
+            if (!groups.some(g => g.group_no === user.group_no)) {
+              groups.push({ group_no: user.group_no, student_names: user.full_name, class_name: user.class_name, created_at: new Date().toISOString(), last_active_at: new Date().toISOString() });
+              lsSet(LS_KEYS.groups, groups);
+            }
+          }
+          const safeUser = { ...user };
+          delete safeUser.password;
+          lsSet(LS_KEYS.activeUser, safeUser);
+          return { ok: true, user: safeUser, quota: computeLocalQuota(safeUser) };
+        } else {
+          const encoded = btoa(unescape(encodeURIComponent(data.password)));
+          const found = users.find(u => u.email === email && u.password === encoded);
+          if (!found) {
+            return { ok: false, error: 'E-posta veya şifre hatalı.' };
+          }
+          const safeUser = { ...found };
+          delete safeUser.password;
+          lsSet(LS_KEYS.activeUser, safeUser);
+          return { ok: true, user: safeUser, quota: computeLocalQuota(safeUser) };
+        }
+      },
+
+      async logout() {
+        localStorage.removeItem(LS_KEYS.activeUser);
+        try {
+          await fetch('/api/logout', { method: 'POST', credentials: 'same-origin' });
+        } catch {}
+      },
+
+      async checkQuota() {
         try {
           const res = await fetch('/api/attempts', {
             method: 'POST',
+            credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(groupObj)
+            body: JSON.stringify({ checkOnly: true })
           });
+          if (res.status === 429) {
+            const json = await res.json();
+            return { ok: false, quota: json.quota, error: json.error };
+          }
+          if (res.status === 401) {
+            lockAppAndShowAuth();
+            return { ok: false, error: 'Oturumunuz sona erdi, lütfen tekrar giriş yapın.' };
+          }
           if (res.ok) {
-            appSession.dbMode = 'vercel-postgres';
-            updateDbBadges();
+            const json = await res.json();
+            if (json.quota) updateQuotaUI(json.quota);
+            return { ok: true, quota: json.quota };
           }
         } catch {}
+
+        const q = computeLocalQuota(appSession.user);
+        updateQuotaUI(q);
+        if (q.exceeded) {
+          return { ok: false, quota: q, error: `Günlük simülasyon kullanım kotanız (${q.usedToday}/${q.dailyLimit}) doldu! Yeni haklarınız ${q.resetLabel} yenilenecektir.` };
+        }
+        return { ok: true, quota: q };
       },
 
       async recordAttempt(payload) {
         const now = new Date().toISOString();
         const entry = {
           id: 'att_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          user_email: appSession.user?.email || '',
           group_no: payload.groupNo,
           mission_id: payload.missionId,
           is_success: Boolean(payload.isSuccess),
@@ -2982,78 +3349,27 @@
         attempts.unshift(entry);
         lsSet(LS_KEYS.attempts, attempts);
 
-        const groups = lsGet(LS_KEYS.groups, []);
-        const gIdx = groups.findIndex(g => g.group_no === payload.groupNo);
-        if (gIdx >= 0) {
-          groups[gIdx].last_active_at = now;
-          lsSet(LS_KEYS.groups, groups);
-        }
-
         try {
           const res = await fetch('/api/attempts', {
             method: 'POST',
+            credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
           });
           if (res.ok) {
+            const json = await res.json();
             appSession.dbMode = 'vercel-postgres';
             updateDbBadges();
+            if (json.quota) updateQuotaUI(json.quota);
+            return;
           }
         } catch {}
-      },
-
-      async teacherAuth(action, data) {
-        // Try cloud API first
-        try {
-          const res = await fetch('/api/auth', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action, ...data })
-          });
-          const json = await res.json();
-          if (res.ok && json.ok) {
-            appSession.dbMode = 'vercel-postgres';
-            updateDbBadges();
-            return { ok: true, teacher: json.teacher };
-          }
-          if (res.status !== 503 && res.status !== 404) {
-            return { ok: false, error: json.error || 'Giriş başarısız.' };
-          }
-        } catch {}
-
-        // LocalStorage fallback
-        appSession.dbMode = 'local';
-        updateDbBadges();
-        const teachers = lsGet(LS_KEYS.teachers, []);
-        const email = data.email.trim().toLowerCase();
-
-        if (action === 'register') {
-          if (teachers.some(t => t.email === email)) {
-            return { ok: false, error: 'Bu e-posta adresi zaten kayıtlı.' };
-          }
-          const t = {
-            id: Date.now(),
-            full_name: data.fullName || 'Öğretmen',
-            email,
-            school_name: data.schoolName || '',
-            password: btoa(unescape(encodeURIComponent(data.password)))
-          };
-          teachers.push(t);
-          lsSet(LS_KEYS.teachers, teachers);
-          return { ok: true, teacher: { id: t.id, full_name: t.full_name, email: t.email, school_name: t.school_name } };
-        } else {
-          const encoded = btoa(unescape(encodeURIComponent(data.password)));
-          const found = teachers.find(t => t.email === email && t.password === encoded);
-          if (!found) {
-            return { ok: false, error: 'E-posta veya şifre hatalı. Henüz hesabınız yoksa "Üye Ol" sekmesinden kayıt olabilirsiniz.' };
-          }
-          return { ok: true, teacher: { id: found.id, full_name: found.full_name, email: found.email, school_name: found.school_name } };
-        }
+        updateQuotaUI(computeLocalQuota(appSession.user));
       },
 
       async fetchAllData() {
         try {
-          const res = await fetch('/api/report');
+          const res = await fetch('/api/report', { credentials: 'same-origin' });
           if (res.ok) {
             const json = await res.json();
             if (json.ok) {
@@ -3077,17 +3393,18 @@
         lsSet(LS_KEYS.groups, groups);
         lsSet(LS_KEYS.attempts, attempts);
         try {
-          await fetch('/api/report?groupNo=' + encodeURIComponent(groupNo), { method: 'DELETE' });
+          await fetch('/api/report?groupNo=' + encodeURIComponent(groupNo), { method: 'DELETE', credentials: 'same-origin' });
         } catch {}
       }
     };
 
     function recordCurrentAttempt({ isSuccess, errorMessage = '', scienceScore = 0, algoScore = 0, stars = 0 }) {
-      const grp = appSession.group || { groupNo: 'Misafir Grup', className: '7. Sınıf', studentNames: '' };
+      const u = appSession.user;
+      if (!u) return;
       DataStore.recordAttempt({
-        groupNo: grp.groupNo,
-        className: grp.className,
-        studentNames: grp.studentNames,
+        groupNo: u.group_no || u.full_name || 'Grup',
+        className: u.class_name || '7-A',
+        studentNames: u.full_name || '',
         missionId: currentMissionId,
         isSuccess,
         errorMessage,
@@ -3443,121 +3760,173 @@
       document.getElementById('reportCardModal').classList.add('open');
     };
 
-    /* ----- PORTAL & BUTTON EVENT BINDINGS ----- */
-    function setActiveGroupUI(groupObj) {
-      appSession.group = groupObj;
-      lsSet(LS_KEYS.activeGroup, groupObj);
-      document.getElementById('activeGroupLabel').textContent = groupObj ? groupObj.groupNo : 'Grup Seçilmedi';
+    /* ----- AUTH GATE, QUOTA MODAL, MOBILE TABS & SESSION BINDINGS ----- */
+    function unlockAppForUser(user, quota) {
+      appSession.user = user;
+      document.body.classList.remove('app-locked');
+      document.getElementById('entryModal').classList.remove('open');
+
+      const label = user.role === 'teacher'
+        ? `👩‍🏫 ${user.full_name}`
+        : `${user.group_no || user.full_name} (${user.class_name || '7-A'})`;
+      document.getElementById('activeGroupLabel').textContent = label;
+      document.getElementById('openTeacherBtn').style.display = user.role === 'teacher' ? 'inline-flex' : 'none';
+      if (user.role === 'teacher') {
+        document.getElementById('teacherWelcomeText').textContent =
+          `${user.full_name} (${user.email})${user.school_name ? ' • ' + user.school_name : ''}`;
+      }
+      if (quota) updateQuotaUI(quota);
     }
 
-    document.getElementById('tabStudentPortal').addEventListener('click', () => {
-      document.getElementById('tabStudentPortal').classList.add('active');
-      document.getElementById('tabTeacherPortal').classList.remove('active');
-      document.getElementById('studentPortalPane').style.display = 'block';
-      document.getElementById('teacherPortalPane').style.display = 'none';
+    function lockAppAndShowAuth() {
+      appSession.user = null;
+      document.body.classList.add('app-locked');
+      document.getElementById('teacherModal').classList.remove('open');
+      document.getElementById('reportCardModal').classList.remove('open');
+      document.getElementById('quotaModal').classList.remove('open');
+      document.getElementById('entryModal').classList.add('open');
+    }
+
+    function openQuotaModal() {
+      const u = appSession.user;
+      if (!u) return;
+      document.getElementById('quotaUserInfo').textContent =
+        `${u.full_name} (${u.email}) • Rol: ${u.role === 'teacher' ? 'Öğretmen' : 'Öğrenci / ' + (u.group_no || 'Grup')}`;
+      updateQuotaUI(appSession.quota);
+      document.getElementById('quotaModal').classList.add('open');
+    }
+
+    async function handleLogout() {
+      await DataStore.logout();
+      lockAppAndShowAuth();
+    }
+
+    // Auth mode tabs (Giriş Yap / Kayıt Ol)
+    document.getElementById('tabAuthLogin').addEventListener('click', () => {
+      appSession.authMode = 'login';
+      document.getElementById('tabAuthLogin').classList.add('active');
+      document.getElementById('tabAuthRegister').classList.remove('active');
+      document.getElementById('authRegisterFields').style.display = 'none';
+      document.getElementById('unifiedAuthSubmitBtn').textContent = '🚀 Oturum Aç ve Laboratuvara Gir';
+      document.getElementById('unifiedAuthMsg').className = 'auth-msg';
     });
 
-    document.getElementById('tabTeacherPortal').addEventListener('click', () => {
-      document.getElementById('tabTeacherPortal').classList.add('active');
-      document.getElementById('tabStudentPortal').classList.remove('active');
-      document.getElementById('teacherPortalPane').style.display = 'block';
-      document.getElementById('studentPortalPane').style.display = 'none';
+    document.getElementById('tabAuthRegister').addEventListener('click', () => {
+      appSession.authMode = 'register';
+      document.getElementById('tabAuthRegister').classList.add('active');
+      document.getElementById('tabAuthLogin').classList.remove('active');
+      document.getElementById('authRegisterFields').style.display = 'block';
+      document.getElementById('unifiedAuthSubmitBtn').textContent = '📝 Hesap Oluştur ve Başla';
+      document.getElementById('unifiedAuthMsg').className = 'auth-msg';
     });
 
-    document.getElementById('subTeacherLogin').addEventListener('click', () => {
-      appSession.teacherAuthMode = 'login';
-      document.getElementById('subTeacherLogin').classList.add('active');
-      document.getElementById('subTeacherRegister').classList.remove('active');
-      document.getElementById('teacherRegisterFields').style.display = 'none';
-      document.getElementById('teacherSubmitBtn').textContent = '🔐 Öğretmen Paneline Giriş Yap';
-      document.getElementById('teacherAuthMsg').className = 'auth-msg';
+    document.getElementById('roleStudentBtn').addEventListener('click', () => {
+      appSession.regRole = 'student';
+      document.getElementById('roleStudentBtn').classList.add('active');
+      document.getElementById('roleTeacherBtn').classList.remove('active');
+      document.getElementById('studentRegExtra').style.display = 'block';
+      document.getElementById('teacherRegExtra').style.display = 'none';
     });
 
-    document.getElementById('subTeacherRegister').addEventListener('click', () => {
-      appSession.teacherAuthMode = 'register';
-      document.getElementById('subTeacherRegister').classList.add('active');
-      document.getElementById('subTeacherLogin').classList.remove('active');
-      document.getElementById('teacherRegisterFields').style.display = 'block';
-      document.getElementById('teacherSubmitBtn').textContent = '📝 Öğretmen Hesabı Oluştur';
-      document.getElementById('teacherAuthMsg').className = 'auth-msg';
+    document.getElementById('roleTeacherBtn').addEventListener('click', () => {
+      appSession.regRole = 'teacher';
+      document.getElementById('roleTeacherBtn').classList.add('active');
+      document.getElementById('roleStudentBtn').classList.remove('active');
+      document.getElementById('studentRegExtra').style.display = 'none';
+      document.getElementById('teacherRegExtra').style.display = 'block';
     });
 
-    document.getElementById('studentStartBtn').addEventListener('click', async () => {
-      const groupNo = document.getElementById('inpGroupNo').value.trim();
-      const className = document.getElementById('inpClassName').value.trim() || '7. Sınıf';
-      const studentNames = document.getElementById('inpStudentNames').value.trim();
-      const msgEl = document.getElementById('studentAuthMsg');
+    document.getElementById('unifiedAuthSubmitBtn').addEventListener('click', async () => {
+      const email = document.getElementById('inpAuthEmail').value.trim();
+      const password = document.getElementById('inpAuthPass').value;
+      const fullName = document.getElementById('inpAuthName').value.trim();
+      const groupNo = document.getElementById('inpAuthGroupNo').value.trim();
+      const className = document.getElementById('inpAuthClass').value.trim() || '7-A';
+      const schoolName = document.getElementById('inpAuthSchool').value.trim();
+      const msgEl = document.getElementById('unifiedAuthMsg');
 
-      if (!groupNo) {
-        msgEl.textContent = 'Lütfen devam etmek için Grup No giriniz (Örn: Grup 1).';
+      if (!email || !email.includes('@') || password.length < 6) {
+        msgEl.textContent = 'Lütfen geçerli bir e-posta adresi ve en az 6 karakterli şifre giriniz.';
         msgEl.className = 'auth-msg error';
         return;
       }
-      msgEl.className = 'auth-msg';
-      const groupObj = { groupNo, className, studentNames };
-      setActiveGroupUI(groupObj);
-      await DataStore.registerGroup(groupObj);
-      document.getElementById('entryModal').classList.remove('open');
-      playSnapSound();
-    });
-
-    document.getElementById('teacherSubmitBtn').addEventListener('click', async () => {
-      const email = document.getElementById('inpTeacherEmail').value.trim();
-      const password = document.getElementById('inpTeacherPass').value;
-      const fullName = document.getElementById('inpTeacherName').value.trim();
-      const schoolName = document.getElementById('inpTeacherSchool').value.trim();
-      const msgEl = document.getElementById('teacherAuthMsg');
-
-      if (!email || password.length < 4) {
-        msgEl.textContent = 'Lütfen geçerli bir e-posta adresi ve en az 4 karakterli şifre girin.';
-        msgEl.className = 'auth-msg error';
-        return;
-      }
-      if (appSession.teacherAuthMode === 'register' && !fullName) {
-        msgEl.textContent = 'Lütfen Ad Soyad alanını doldurun.';
-        msgEl.className = 'auth-msg error';
-        return;
+      if (appSession.authMode === 'register') {
+        if (!fullName) {
+          msgEl.textContent = 'Lütfen Ad Soyad / Grup Üyeleri alanını doldurunuz.';
+          msgEl.className = 'auth-msg error';
+          return;
+        }
+        if (appSession.regRole === 'student' && !groupNo) {
+          msgEl.textContent = 'Öğrenci kaydı için Grup No zorunludur (Örn: Grup 1).';
+          msgEl.className = 'auth-msg error';
+          return;
+        }
       }
 
-      const res = await DataStore.teacherAuth(appSession.teacherAuthMode, { email, password, fullName, schoolName });
+      const btn = document.getElementById('unifiedAuthSubmitBtn');
+      btn.disabled = true;
+      const res = await DataStore.authenticate(appSession.authMode, {
+        email, password, fullName, role: appSession.regRole, groupNo, className, schoolName
+      });
+      btn.disabled = false;
+
       if (!res.ok) {
         msgEl.textContent = res.error;
         msgEl.className = 'auth-msg error';
         return;
       }
-      appSession.teacher = res.teacher;
-      lsSet(LS_KEYS.activeTeacher, res.teacher);
+
       msgEl.className = 'auth-msg';
-      document.getElementById('entryModal').classList.remove('open');
-      await openTeacherDashboard();
+      unlockAppForUser(res.user, res.quota);
+      playSnapSound();
+      if (res.user.role === 'teacher') {
+        await openTeacherDashboard();
+      }
     });
 
-    document.getElementById('activeGroupPill').addEventListener('click', () => {
-      document.getElementById('tabStudentPortal').click();
-      if (appSession.group) {
-        document.getElementById('inpGroupNo').value = appSession.group.groupNo;
-        document.getElementById('inpClassName').value = appSession.group.className;
-        document.getElementById('inpStudentNames').value = appSession.group.studentNames || '';
-      }
-      document.getElementById('entryModal').classList.add('open');
+    // Mobile palette / workspace tabs
+    document.getElementById('mobTabPal').addEventListener('click', () => {
+      const ep = document.getElementById('editorPanel');
+      ep.classList.add('mob-show-pal');
+      ep.classList.remove('mob-show-ws');
+      document.getElementById('mobTabPal').classList.add('active');
+      document.getElementById('mobTabWs').classList.remove('active');
+    });
+    document.getElementById('mobTabWs').addEventListener('click', () => {
+      const ep = document.getElementById('editorPanel');
+      ep.classList.add('mob-show-ws');
+      ep.classList.remove('mob-show-pal');
+      document.getElementById('mobTabWs').classList.add('active');
+      document.getElementById('mobTabPal').classList.remove('active');
+    });
+
+    document.getElementById('quotaPillBtn').addEventListener('click', openQuotaModal);
+    document.getElementById('activeGroupPill').addEventListener('click', openQuotaModal);
+    document.getElementById('quotaModalCloseBtn').addEventListener('click', () => {
+      document.getElementById('quotaModal').classList.remove('open');
+    });
+    document.getElementById('quotaModalLogoutBtn').addEventListener('click', handleLogout);
+    document.getElementById('headerLogoutBtn').addEventListener('click', handleLogout);
+    document.getElementById('teacherLogoutBtn').addEventListener('click', handleLogout);
+
+    document.getElementById('openGoalBtn').addEventListener('click', () => {
+      document.getElementById('goalModal').classList.add('open');
+    });
+    document.getElementById('goalModalCloseBtn').addEventListener('click', () => {
+      document.getElementById('goalModal').classList.remove('open');
     });
 
     document.getElementById('openTeacherBtn').addEventListener('click', () => {
-      if (appSession.teacher) {
-        openTeacherDashboard();
-      } else {
-        document.getElementById('tabTeacherPortal').click();
-        document.getElementById('entryModal').classList.add('open');
-      }
+      if (appSession.user?.role === 'teacher') openTeacherDashboard();
     });
 
     document.getElementById('openMyReportBtn').addEventListener('click', () => {
-      openReportCardForGroup(appSession.group?.groupNo);
+      openReportCardForGroup(appSession.user?.group_no || appSession.user?.full_name);
     });
 
     document.getElementById('modalReportBtn').addEventListener('click', () => {
       document.getElementById('victoryModal').classList.remove('open');
-      openReportCardForGroup(appSession.group?.groupNo);
+      openReportCardForGroup(appSession.user?.group_no || appSession.user?.full_name);
     });
 
     document.getElementById('exportXlsBtn').addEventListener('click', exportTeacherXLS);
@@ -3565,28 +3934,22 @@
     document.getElementById('teacherCloseBtn').addEventListener('click', () => {
       document.getElementById('teacherModal').classList.remove('open');
     });
-    document.getElementById('teacherLogoutBtn').addEventListener('click', () => {
-      appSession.teacher = null;
-      localStorage.removeItem(LS_KEYS.activeTeacher);
-      document.getElementById('teacherModal').classList.remove('open');
-      document.getElementById('tabTeacherPortal').click();
-      document.getElementById('entryModal').classList.add('open');
-    });
 
     document.getElementById('closeReportCardBtn').addEventListener('click', () => {
       document.getElementById('reportCardModal').classList.remove('open');
     });
     document.getElementById('printReportBtn').addEventListener('click', () => window.print());
 
-    // Restore session if already logged in
-    const savedGroup = lsGet(LS_KEYS.activeGroup, null);
-    const savedTeacher = lsGet(LS_KEYS.activeTeacher, null);
-    if (savedTeacher) appSession.teacher = savedTeacher;
-    if (savedGroup && savedGroup.groupNo) {
-      setActiveGroupUI(savedGroup);
-      document.getElementById('entryModal').classList.remove('open');
-    }
-    updateDbBadges();
+    // Initial session check (Auth Gate)
+    (async function bootstrapSession() {
+      const sess = await DataStore.checkSession();
+      if (sess.ok && sess.user) {
+        unlockAppForUser(sess.user, sess.quota);
+      } else {
+        lockAppAndShowAuth();
+      }
+      updateDbBadges();
+    })();
   </script>
 </body>
 </html>
