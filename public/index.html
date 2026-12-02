@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dolaşım Sistemi Robot Simülasyonu — 7. Sınıf Fen Bilimleri</title>
+  <title>Dolaşım Sistemi Simulasyonu</title>
   <style>
     :root {
       --bg-app: #eef4fb;
@@ -1024,8 +1024,10 @@
     }
 
     .stars-row {
-      font-size: 42px;
-      letter-spacing: 6px;
+      font-size: 22px;
+      font-weight: 900;
+      color: #d97706;
+      letter-spacing: 0.5px;
       margin: 6px 0 10px;
     }
 
@@ -1705,52 +1707,52 @@
   <!-- TOP NAVIGATION BAR -->
   <header class="topbar">
     <div class="brand">
-      <div class="brand-icon">🫀</div>
+      <div class="brand-icon" style="font-size:15px;font-weight:900;letter-spacing:0.5px;">DS</div>
       <div class="brand-text">
-        <h1>KardiyoBot — Dolaşım Sistemi Simülasyonu</h1>
+        <h1>Dolaşım Sistemi Simulasyonu</h1>
         <p>7. Sınıf Fen Bilimleri • Blok Tabanlı Robotik Laboratuvarı</p>
       </div>
     </div>
 
     <nav class="mission-tabs" id="missionTabs">
       <button class="mission-tab active" data-mission="1">
-        <span>🔴 Görev 1: Büyük Dolaşım</span>
+        <span>Görev 1: Büyük Dolaşım</span>
         <span class="badge-star" id="tabStar1"></span>
       </button>
       <button class="mission-tab" data-mission="2">
-        <span>🔵 Görev 2: Küçük Dolaşım</span>
+        <span>Görev 2: Küçük Dolaşım</span>
         <span class="badge-star" id="tabStar2"></span>
       </button>
       <button class="mission-tab" data-mission="3">
-        <span>🔄 Görev 3: Tam Tur</span>
+        <span>Görev 3: Tam Tur</span>
         <span class="badge-star" id="tabStar3"></span>
       </button>
     </nav>
 
     <div class="header-actions">
       <button class="quota-pill" id="quotaPillBtn" title="Günlük kullanım kotanızı ve hesap bilgilerinizi görüntüleyin">
-        ⚡ Kalan Hak: <span id="quotaPillText">15 / 15</span>
+         Kalan Hak: <span id="quotaPillText">15 / 15</span>
       </button>
       <button class="user-pill" id="activeGroupPill" title="Hesap ve Grup Bilgileri">
-        👥 <span id="activeGroupLabel">Giriş Yapılmadı</span>
+         <span id="activeGroupLabel">Giriş Yapılmadı</span>
       </button>
       <button class="icon-btn" id="openGoalBtn" title="Eğitsel Amaç ve MEB 7. Sınıf Kazanımları">
-        🎯 Hedef
+         Hedef
       </button>
       <button class="icon-btn" id="openMyReportBtn" title="Grafikli Öğrenci / Grup Karnesini Gör">
-        📊 Karnem
+         Karnem
       </button>
       <button class="icon-btn" id="openTeacherBtn" style="display:none;" title="Öğretmen Paneli ve Excel Raporları">
-        👩‍🏫 Öğretmen Paneli
+         Öğretmen Paneli
       </button>
       <button class="icon-btn" id="toggleLabelsBtn" title="Harita üzerindeki organ etiketlerini aç/kapat">
-        🏷️ Etiketler: Açık
+         Etiketler: Açık
       </button>
       <button class="icon-btn" id="toggleSoundBtn" title="Ses efektlerini aç/kapat">
-        🔊 Ses: Açık
+         Ses: Açık
       </button>
       <button class="icon-btn" id="headerLogoutBtn" title="Güvenli Oturum Kapatma">
-        🚪 Çıkış
+         Çıkış
       </button>
     </div>
   </header>
@@ -1768,14 +1770,14 @@
         </div>
         <div class="banner-btns">
           <div style="display:flex; gap:4px;">
-            <button class="mini-btn locked-btn" id="hintBtn" title="Öğretmen şifresi ile açılır">🔒 İpucu</button>
-            <button class="mini-btn locked-btn" id="loadExampleBtn" title="Öğretmen şifresi ile açılır">🔒 Örnek Kod</button>
+            <button class="mini-btn locked-btn" id="hintBtn" title="Öğretmen şifresi ile açılır">İpucu</button>
+            <button class="mini-btn locked-btn" id="loadExampleBtn" title="Öğretmen şifresi ile açılır">Örnek Kod</button>
           </div>
           <div style="display:flex; gap:4px; justify-content:flex-end;">
-            <button class="mini-btn" id="relockTeacherBtn" style="display:none; background:#fef2f2; border-color:#fca5a5; color:#b91c1c;" title="İpucu ve Örnek Kodu tekrar kilitle">🔓 Kilitle</button>
-            <button class="mini-btn" id="zoomOutMapBtn" title="Haritayı küçült">➖</button>
-            <button class="mini-btn" id="zoomInMapBtn" title="Haritayı büyüt">➕</button>
-            <button class="mini-btn" id="toggleSimFullBtn" title="Simülasyon alanını tam ekran yap">⛶ Büyüt</button>
+            <button class="mini-btn" id="relockTeacherBtn" style="display:none; background:#fef2f2; border-color:#fca5a5; color:#b91c1c;" title="İpucu ve Örnek Kodu tekrar kilitle">Kilitle</button>
+            <button class="mini-btn" id="zoomOutMapBtn" title="Haritayı küçült">-</button>
+            <button class="mini-btn" id="zoomInMapBtn" title="Haritayı büyüt">+</button>
+            <button class="mini-btn" id="toggleSimFullBtn" title="Simülasyon alanını tam ekran yap">Büyüt</button>
           </div>
         </div>
       </div>
@@ -1789,11 +1791,11 @@
 
           <!-- Anatomical Labels Overlay -->
           <div class="map-labels" id="mapLabels">
-            <div class="anat-tag organ-tag" style="left: 50%; top: 12%;">🫁 Akciğerler (Gaz Değişimi)</div>
+            <div class="anat-tag organ-tag" style="left: 50%; top: 12%;">Akciğerler (Gaz Değişimi)</div>
             <div class="anat-tag blue-tag" style="left: 36%; top: 41.5%;">Sağ Kulakçık</div>
             <div class="anat-tag blue-tag" style="left: 36%; top: 61%;">Sağ Karıncık</div>
             <div class="anat-tag red-tag" style="left: 62%; top: 41.5%;">Sol Kulakçık</div>
-            <div class="anat-tag organ-tag" style="left: 54.5%; top: 82%;">🧍 Vücut Hücreleri</div>
+            <div class="anat-tag organ-tag" style="left: 54.5%; top: 82%;">Vücut Hücreleri</div>
           </div>
 
           <!-- Target Goal Beacon -->
@@ -1810,7 +1812,7 @@
 
           <!-- Pedagogical Feedback Toast -->
           <div class="stage-toast" id="stageToast">
-            <span id="toastIcon">⚠️</span>
+            <span id="toastIcon"></span>
             <span id="toastMsg"></span>
             <button class="toast-close" id="toastCloseBtn">×</button>
           </div>
@@ -1833,14 +1835,14 @@
         </div>
         <div class="tele-card">
           <div class="tele-label">Robot Yönü</div>
-          <div class="tele-value" id="hudDir">⬆️ Yukarı</div>
+          <div class="tele-value" id="hudDir">Yukarı</div>
         </div>
       </div>
 
       <!-- Big Touch Controls -->
       <div class="controls-bar">
-        <button class="ctrl-btn btn-run" id="runBtn">🚩 Çalıştır</button>
-        <button class="ctrl-btn btn-stop" id="stopBtn" disabled>⏹ Durdur</button>
+        <button class="ctrl-btn btn-run" id="runBtn">Çalıştır</button>
+        <button class="ctrl-btn btn-stop" id="stopBtn" disabled>Durdur</button>
         <button class="ctrl-btn btn-reset" id="resetBtn">↺ Sıfırla</button>
         <div class="speed-group" title="Simülasyon Hızı">
           <button class="speed-btn active" data-speed="1">1x</button>
@@ -1856,13 +1858,13 @@
     <!-- RIGHT: BLOCK CODING EDITOR -->
     <section class="editor-panel mob-show-pal" id="editorPanel">
       <div class="mobile-editor-tabs">
-        <button class="mob-ed-tab active" id="mobTabPal">🧩 Blok Paleti</button>
-        <button class="mob-ed-tab" id="mobTabWs">🛠️ Çalışma Alanı</button>
+        <button class="mob-ed-tab active" id="mobTabPal">Blok Paleti</button>
+        <button class="mob-ed-tab" id="mobTabWs">Çalışma Alanı</button>
       </div>
       <!-- Block Palette -->
       <aside class="palette-col">
         <div class="col-header">
-          <h3>🧩 Blok Paleti</h3>
+          <h3>Blok Paleti</h3>
           <span style="font-size:11px; color:#64748b; font-weight:700;">Sürükle veya Tıkla</span>
         </div>
 
@@ -1874,16 +1876,16 @@
               Hareket Blokları
             </div>
             <div class="code-block motion" draggable="true" data-type="follow_line">
-              <span>🤖</span> Çizgiyi Takip Et (Kavşağa/Organa)
+              Çizgiyi Takip Et (Kavşağa/Organa)
             </div>
             <div class="code-block motion" draggable="true" data-type="move_forward">
-              <span>⬆️</span> İleri Git (100 birim)
+              İleri Git (100 birim)
             </div>
             <div class="code-block motion" draggable="true" data-type="turn_right">
-              <span>↪️</span> 90° Sağa Dön
+              <span>↪</span>90° Sağa Dön
             </div>
             <div class="code-block motion" draggable="true" data-type="turn_left">
-              <span>↩️</span> 90° Sola Dön
+              <span>↩</span>90° Sola Dön
             </div>
           </div>
 
@@ -1894,16 +1896,16 @@
               Fen Bilimleri &amp; Sensör
             </div>
             <div class="code-block science" draggable="true" data-type="set_clean">
-              <span>🔴</span> Kan Durumu: Temiz Kan (Kırmızı LED)
+              Kan Durumu: Temiz Kan (Kırmızı LED)
             </div>
             <div class="code-block science" draggable="true" data-type="set_dirty">
-              <span>🔵</span> Kan Durumu: Kirli Kan (Mavi LED)
+              Kan Durumu: Kirli Kan (Mavi LED)
             </div>
             <div class="code-block organ" draggable="true" data-type="lung_exchange">
-              <span>🫁</span> Akciğerlerde Gaz Değişimi (CO₂→O₂)
+              Akciğerlerde Gaz Değişimi (CO₂→O₂)
             </div>
             <div class="code-block organ" draggable="true" data-type="body_exchange">
-              <span>🧍</span> Vücut Hücrelerinde Madde Alışverişi (O₂→CO₂)
+              Vücut Hücrelerinde Madde Alışverişi (O₂→CO₂)
             </div>
           </div>
 
@@ -1914,13 +1916,13 @@
               Kontrol Blokları
             </div>
             <div class="code-block control" draggable="true" data-type="repeat">
-              <span>🔁</span> [3] Defa Tekrarla (Döngü)
+              [3] Defa Tekrarla (Döngü)
             </div>
             <div class="code-block control" draggable="true" data-type="if_color">
-              <span>🔀</span> Eğer (Çizgi Rengi == Mavi) İse
+              Eğer (Çizgi Rengi == Mavi) İse
             </div>
             <div class="code-block control" draggable="true" data-type="wait">
-              <span>⏱️</span> [2] Saniye Bekle
+              [2] Saniye Bekle
             </div>
           </div>
         </div>
@@ -1929,11 +1931,11 @@
       <!-- Workspace Canvas -->
       <div class="workspace-col">
         <div class="col-header">
-          <h3>🛠️ Kodlama Çalışma Alanı</h3>
+          <h3>Kodlama Çalışma Alanı</h3>
           <div class="ws-meta">
-            <button class="panel-action-btn" id="toggleCodingFullBtn" title="Sadece kodlama alanını tam ekran yap">⛶ Sadece Kodlama</button>
+            <button class="panel-action-btn" id="toggleCodingFullBtn" title="Sadece kodlama alanını tam ekran yap">Sadece Kodlama</button>
             <span class="block-counter" id="blockCounter">0 Blok</span>
-            <button class="clear-ws-btn" id="clearWsBtn">🗑️ Temizle</button>
+            <button class="clear-ws-btn" id="clearWsBtn">Temizle</button>
           </div>
         </div>
 
@@ -1941,7 +1943,7 @@
           <div class="script-stack">
             <!-- Event Hat Block -->
             <div class="code-block event-hat">
-              <span>🚩</span> Başlat (Yeşil Bayrağa Tıklanınca)
+              Başlat (Yeşil Bayrağa Tıklanınca)
             </div>
             <!-- Root Dropzone -->
             <div class="dropzone" id="rootDropzone" data-container-id="root">
@@ -1958,7 +1960,7 @@
   <!-- VICTORY & SCORING MODAL -->
   <div class="modal-backdrop" id="victoryModal">
     <div class="modal-card">
-      <div class="stars-row" id="modalStars">⭐⭐⭐</div>
+      <div class="stars-row" id="modalStars"></div>
       <h2 id="modalTitle">Tebrikler! Görev Tamamlandı!</h2>
       <p class="modal-sub" id="modalSubtitle"></p>
 
@@ -1979,8 +1981,8 @@
 
       <div class="modal-actions">
         <button class="modal-btn secondary" id="modalCloseBtn">Kodları İncele</button>
-        <button class="modal-btn secondary" id="modalReportBtn">📊 Karnemi Gör</button>
-        <button class="modal-btn primary" id="modalNextBtn">Sonraki Göreve Geç ➜</button>
+        <button class="modal-btn secondary" id="modalReportBtn">Karnemi Gör</button>
+        <button class="modal-btn primary" id="modalNextBtn">Sonraki Göreve Geç </button>
       </div>
     </div>
   </div>
@@ -1989,16 +1991,16 @@
   <div class="modal-backdrop open" id="entryModal">
     <div class="modal-card entry-card">
       <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-        <h2 style="margin:0; font-size:20px;">🫀 KardiyoBot Laboratuvarı</h2>
-        <span class="db-badge" id="entryDbBadge">☁️ Bulut Veritabanı</span>
+        <h2 style="margin:0; font-size:20px;">Dolaşım Sistemi Simulasyonu</h2>
+        <span class="db-badge" id="entryDbBadge">Bulut Veritabanı</span>
       </div>
       <div class="edu-goal-strip">
-        <strong>🎯 Eğitsel Hedef:</strong> 7. Sınıf Fen Bilimleri <em>Büyük ve Küçük Kan Dolaşımı</em> kazanımlarını blok tabanlı kodlama (algoritma, döngü, koşul, hata ayıklama) ile etkileşimli öğrenme.
+        <strong>Eğitsel Hedef:</strong>7. Sınıf Fen Bilimleri <em>Büyük ve Küçük Kan Dolaşımı</em>kazanımlarını blok tabanlı kodlama (algoritma, döngü, koşul, hata ayıklama) ile etkileşimli öğrenme.
       </div>
 
       <div class="portal-tabs">
-        <button class="portal-tab active" id="tabAuthLogin">🔐 Giriş Yap</button>
-        <button class="portal-tab" id="tabAuthRegister">📝 Kayıt Ol</button>
+        <button class="portal-tab active" id="tabAuthLogin">Giriş Yap</button>
+        <button class="portal-tab" id="tabAuthRegister">Kayıt Ol</button>
       </div>
 
       <div class="auth-msg" id="unifiedAuthMsg"></div>
@@ -2006,8 +2008,8 @@
       <!-- Kayıt Ol Ek Alanları -->
       <div id="authRegisterFields" style="display:none;">
         <div class="sub-tabs">
-          <button class="sub-tab active" id="roleStudentBtn">👩‍🔬 Öğrenci (Grup)</button>
-          <button class="sub-tab" id="roleTeacherBtn">👩‍🏫 Öğretmen</button>
+          <button class="sub-tab active" id="roleStudentBtn">Öğrenci (Grup)</button>
+          <button class="sub-tab" id="roleTeacherBtn">Öğretmen</button>
         </div>
 
         <div class="form-group">
@@ -2046,10 +2048,10 @@
       </div>
 
       <button class="modal-btn primary" id="unifiedAuthSubmitBtn" style="width:100%; margin-top:4px;">
-        🚀 Oturum Aç ve Laboratuvara Gir
+         Oturum Aç ve Laboratuvara Gir
       </button>
       <p style="margin:10px 0 0; font-size:11.5px; color:#64748b; text-align:center;">
-        🔒 Uygulama yalnızca kayıtlı kullanıcılara açıktır. Günlük simülasyon kotası: <strong>Öğrenci 15</strong> / <strong>Öğretmen 50</strong> deneme.
+         Uygulama yalnızca kayıtlı kullanıcılara açıktır. Günlük simülasyon kotası: <strong>Öğrenci 15</strong> / <strong>Öğretmen 50</strong>deneme.
       </p>
     </div>
   </div>
@@ -2058,7 +2060,7 @@
   <div class="modal-backdrop" id="quotaModal">
     <div class="modal-card entry-card">
       <div style="display:flex; align-items:center; justify-content:space-between;">
-        <h2 style="margin:0; font-size:19px;">⚡ Kullanım Kotam ve Hesabım</h2>
+        <h2 style="margin:0; font-size:19px;">Kullanım Kotam ve Hesabım</h2>
         <span class="db-badge" id="quotaModalBadge">Günlük Kota</span>
       </div>
       <p style="margin:6px 0 12px; font-size:13px; color:#475569;" id="quotaUserInfo">Hesap bilgileri yükleniyor...</p>
@@ -2078,11 +2080,11 @@
       </div>
 
       <p id="quotaExceededNotice" style="display:none; background:#fef2f2; border:1px solid #fecaca; color:#991b1b; padding:10px; border-radius:10px; font-size:12.5px; font-weight:700; margin-top:12px;">
-        ⚠️ Günlük simülasyon çalıştırma limitinize ulaştınız. Yeni haklarınız gece yarısı (00:00 TSİ) otomatik olarak yenilenecektir.
+         Günlük simülasyon çalıştırma limitinize ulaştınız. Yeni haklarınız gece yarısı (00:00 TSİ) otomatik olarak yenilenecektir.
       </p>
 
       <div class="modal-actions" style="margin-top:16px;">
-        <button class="modal-btn secondary" id="quotaModalLogoutBtn">🚪 Oturumu Kapat</button>
+        <button class="modal-btn secondary" id="quotaModalLogoutBtn">Oturumu Kapat</button>
         <button class="modal-btn primary" id="quotaModalCloseBtn">Tamam</button>
       </div>
     </div>
@@ -2091,12 +2093,12 @@
   <!-- EDUCATIONAL GOAL MODAL (EĞİTSEL HEDEF & KAZANIMLAR) -->
   <div class="modal-backdrop" id="goalModal">
     <div class="modal-card entry-card">
-      <h2 style="margin:0 0 8px; font-size:20px;">🎯 Eğitsel Amaç ve Öğrenme Çıktıları</h2>
+      <h2 style="margin:0 0 8px; font-size:20px;">Eğitsel Amaç ve Öğrenme Çıktıları</h2>
       <p style="font-size:13px; color:#334155; line-height:1.55;">
-        <strong>KardiyoBot</strong>, 7. sınıf öğrencilerinin soyut bulabildiği <strong>Büyük ve Küçük Kan Dolaşımı</strong> mekanizmasını somut bir robot simülasyonu ve blok tabanlı kodlama ile kalıcı biçimde öğrenmelerini hedefler.
+        <strong>KardiyoBot</strong>, 7. sınıf öğrencilerinin soyut bulabildiği <strong>Büyük ve Küçük Kan Dolaşımı</strong>mekanizmasını somut bir robot simülasyonu ve blok tabanlı kodlama ile kalıcı biçimde öğrenmelerini hedefler.
       </p>
       <div class="science-summary" style="margin-top:10px;">
-        <strong>📚 Hedeflenen Kazanımlar:</strong><br/>
+        <strong>Hedeflenen Kazanımlar:</strong><br/>
         • Kalbin odacıkları (sağ/sol kulakçık ve karıncık) ile temiz/kirli kan ayrımını kavrama.<br/>
         • Büyük kan dolaşımında vücut hücrelerinde O₂/CO₂ madde alışverişini modelleme.<br/>
         • Küçük kan dolaşımında akciğerlerde gaz değişimini uygulama.<br/>
@@ -2111,9 +2113,9 @@
   <!-- TEACHER PASSWORD UNLOCK MODAL (İPUCU & ÖRNEK KOD KİLİDİ) -->
   <div class="modal-backdrop" id="teacherUnlockModal">
     <div class="modal-card entry-card">
-      <h2 style="margin:0 0 6px; font-size:19px;">🔒 Öğretmen Şifresi Gerekli</h2>
+      <h2 style="margin:0 0 6px; font-size:19px;">Öğretmen Şifresi Gerekli</h2>
       <p style="margin:0 0 12px; font-size:13px; color:#475569; line-height:1.45;">
-        <strong>İpucu</strong> ve <strong>Örnek Kod</strong> bölümü öğrencilere kapalıdır. Açmak için öğretmenin hesap oluştururken belirlediği şifreyi giriniz.
+        <strong>İpucu</strong>ve <strong>Örnek Kod</strong>bölümü öğrencilere kapalıdır. Açmak için öğretmenin hesap oluştururken belirlediği şifreyi giriniz.
       </p>
       <div class="auth-msg" id="teacherUnlockMsg"></div>
       <div class="form-group">
@@ -2122,7 +2124,7 @@
       </div>
       <div class="modal-actions" style="margin-top:14px;">
         <button class="modal-btn secondary" id="cancelUnlockBtn">İptal</button>
-        <button class="modal-btn primary" id="confirmUnlockBtn">🔓 Kilidi Aç</button>
+        <button class="modal-btn primary" id="confirmUnlockBtn">Kilidi Aç</button>
       </div>
     </div>
   </div>
@@ -2132,11 +2134,11 @@
     <div class="modal-card wide">
       <div class="dash-header">
         <div>
-          <h2 style="margin:0; font-size:20px;">👩‍🏫 Öğretmen Değerlendirme ve Rapor Paneli</h2>
+          <h2 style="margin:0; font-size:20px;">Öğretmen Değerlendirme ve Rapor Paneli</h2>
           <p style="margin:3px 0 0; font-size:12.5px; color:#475569;" id="teacherWelcomeText">Hoş geldiniz</p>
         </div>
         <div style="display:flex; gap:8px;">
-          <button class="modal-btn secondary" id="teacherLogoutBtn">🚪 Çıkış Yap</button>
+          <button class="modal-btn secondary" id="teacherLogoutBtn">Çıkış Yap</button>
           <button class="modal-btn primary" id="teacherCloseBtn">Simülasyona Dön</button>
         </div>
       </div>
@@ -2161,9 +2163,9 @@
       </div>
 
       <div class="dash-toolbar">
-        <button class="btn-excel" id="exportXlsBtn">📥 Excel (.xls) Raporu İndir</button>
-        <button class="modal-btn secondary" id="refreshDashBtn" style="padding:9px 14px; font-size:13px;">🔄 Verileri Yenile</button>
-        <span class="db-badge" id="dashDbBadge">💾 Yerel Veritabanı</span>
+        <button class="btn-excel" id="exportXlsBtn">Excel (.xls) Raporu İndir</button>
+        <button class="modal-btn secondary" id="refreshDashBtn" style="padding:9px 14px; font-size:13px;">Verileri Yenile</button>
+        <span class="db-badge" id="dashDbBadge">Yerel Veritabanı</span>
       </div>
 
       <div class="data-table-wrap">
@@ -2188,7 +2190,7 @@
       </div>
 
       <div class="chart-box">
-        <h4>📈 Sınıf Geneli Grup Başarı Karşılaştırması (Fen &amp; Algoritma Puanı)</h4>
+        <h4>Sınıf Geneli Grup Başarı Karşılaştırması (Fen &amp; Algoritma Puanı)</h4>
         <div id="teacherClassChart"></div>
       </div>
     </div>
@@ -2199,11 +2201,11 @@
     <div class="modal-card wide">
       <div class="dash-header">
         <div>
-          <h2 style="margin:0; font-size:21px;">🎓 Dolaşım Sistemi Öğrenci / Grup Karnesi</h2>
+          <h2 style="margin:0; font-size:21px;">Dolaşım Sistemi Öğrenci / Grup Karnesi</h2>
           <p style="margin:4px 0 0; font-size:13px; color:#475569;" id="rcHeaderMeta">Grup No: -</p>
         </div>
         <div class="no-print" style="display:flex; gap:8px;">
-          <button class="btn-excel" style="background:linear-gradient(135deg,#2563eb,#1d4ed8);" id="printReportBtn">🖨️ Yazdır / PDF Kaydet</button>
+          <button class="btn-excel" style="background:linear-gradient(135deg,#2563eb,#1d4ed8);" id="printReportBtn">Yazdır / PDF Kaydet</button>
           <button class="modal-btn secondary" id="closeReportCardBtn">Kapat</button>
         </div>
       </div>
@@ -2212,19 +2214,19 @@
 
       <div class="report-charts-grid">
         <div class="chart-box">
-          <h4>📊 Görev Bazlı Puan Grafiği (Fen Bilgisi vs. Algoritma)</h4>
+          <h4>Görev Bazlı Puan Grafiği (Fen Bilgisi vs. Algoritma)</h4>
           <div id="rcBarChart"></div>
         </div>
         <div class="chart-box">
-          <h4>🎯 Deneme Başarı Oranı (Doğru vs. Hatalı)</h4>
+          <h4>Deneme Başarı Oranı (Doğru vs. Hatalı)</h4>
           <div id="rcDonutChart"></div>
         </div>
       </div>
 
-      <h4 style="margin:12px 0 8px; font-size:14px; color:#0f172a;">🔬 7. Sınıf Fen Bilimleri &amp; Bilgi İşlemsel Düşünme Kazanımları</h4>
+      <h4 style="margin:12px 0 8px; font-size:14px; color:#0f172a;">7. Sınıf Fen Bilimleri &amp; Bilgi İşlemsel Düşünme Kazanımları</h4>
       <div class="kazanim-grid" id="rcKazanimGrid"></div>
 
-      <h4 style="margin:12px 0 8px; font-size:14px; color:#0f172a;">📝 Deneme ve Hata Ayıklama Geçmişi</h4>
+      <h4 style="margin:12px 0 8px; font-size:14px; color:#0f172a;">Deneme ve Hata Ayıklama Geçmişi</h4>
       <div class="data-table-wrap">
         <table class="data-table">
           <thead>
@@ -2252,37 +2254,37 @@
 
     const NODES = {
       SOL_KARINCIK: { x: 395, y: 622, label: 'Sol Karıncık (Başla/Bitir)', chamber: 'left_ventricle' },
-      R_TOP_LEFT:   { x: 395, y: 441, label: 'Aort Çıkış Köşesi' },
-      R_TOP_RIGHT:  { x: 629, y: 441, label: 'Aort Sağ Üst Köşe' },
-      R_BOT_RIGHT:  { x: 629, y: 887, label: 'Vücut Alt Sağ Köşe' },
-      VUCUT:        { x: 372, y: 887, label: 'Vücut Hücreleri', organ: 'body' },
-      B_BOT_LEFT:   { x: 116, y: 887, label: 'Toplardamar Sol Alt Köşe' },
-      B_TOP_LEFT:   { x: 116, y: 435, label: 'Toplardamar Sol Üst Köşe' },
+      R_TOP_LEFT: { x: 395, y: 441, label: 'Aort Çıkış Köşesi' },
+      R_TOP_RIGHT: { x: 629, y: 441, label: 'Aort Sağ Üst Köşe' },
+      R_BOT_RIGHT: { x: 629, y: 887, label: 'Vücut Alt Sağ Köşe' },
+      VUCUT: { x: 372, y: 887, label: 'Vücut Hücreleri', organ: 'body' },
+      B_BOT_LEFT: { x: 116, y: 887, label: 'Toplardamar Sol Alt Köşe' },
+      B_TOP_LEFT: { x: 116, y: 435, label: 'Toplardamar Sol Üst Köşe' },
       SAG_KULAKCIK: { x: 274, y: 435, label: 'Sağ Kulakçık', chamber: 'right_atrium' },
       SAG_KARINCIK: { x: 274, y: 622, label: 'Sağ Karıncık', chamber: 'right_ventricle' },
-      B_LUNG_BOT:   { x: 32,  y: 622, label: 'Akciğer Atardamarı Sol Alt' },
-      B_LUNG_TOP:   { x: 32,  y: 123, label: 'Akciğer Atardamarı Sol Üst' },
-      AKCIGER:      { x: 341, y: 123, label: 'Akciğerler', organ: 'lungs' },
-      R_LUNG_TOP:   { x: 558, y: 123, label: 'Akciğer Toplardamarı Sağ Üst' },
-      R_LUNG_BOT:   { x: 558, y: 622, label: 'Akciğer Toplardamarı Sağ Alt' }
+      B_LUNG_BOT: { x: 32, y: 622, label: 'Akciğer Atardamarı Sol Alt' },
+      B_LUNG_TOP: { x: 32, y: 123, label: 'Akciğer Atardamarı Sol Üst' },
+      AKCIGER: { x: 341, y: 123, label: 'Akciğerler', organ: 'lungs' },
+      R_LUNG_TOP: { x: 558, y: 123, label: 'Akciğer Toplardamarı Sağ Üst' },
+      R_LUNG_BOT: { x: 558, y: 622, label: 'Akciğer Toplardamarı Sağ Alt' }
     };
 
     // Directed blood flow edges: angle 0=Sağ, 90=Aşağı, 180=Sol, 270=Yukarı
     const FLOW_EDGES = {
-      SOL_KARINCIK: { dir: 270, to: 'R_TOP_LEFT',   color: 'red',  vessel: 'Aort Atardamarı', reverseDir: 0 },
-      R_TOP_LEFT:   { dir: 0,   to: 'R_TOP_RIGHT',  color: 'red',  vessel: 'Aort Atardamarı', reverseDir: 90 },
-      R_TOP_RIGHT:  { dir: 90,  to: 'R_BOT_RIGHT',  color: 'red',  vessel: 'Vücut Atardamarı', reverseDir: 180 },
-      R_BOT_RIGHT:  { dir: 180, to: 'VUCUT',        color: 'red',  vessel: 'Vücut Kılcalları', reverseDir: 270 },
-      VUCUT:        { dir: 180, to: 'B_BOT_LEFT',   color: 'blue', vessel: 'Alt Ana Toplardamar', reverseDir: 0 },
-      B_BOT_LEFT:   { dir: 270, to: 'B_TOP_LEFT',   color: 'blue', vessel: 'Ana Toplardamar', reverseDir: 0 },
-      B_TOP_LEFT:   { dir: 0,   to: 'SAG_KULAKCIK', color: 'blue', vessel: 'Üst Ana Toplardamar', reverseDir: 90 },
-      SAG_KULAKCIK: { dir: 90,  to: 'SAG_KARINCIK', color: 'blue', vessel: 'Kalp Sağ Kapakçığı', reverseDir: 180 },
-      SAG_KARINCIK: { dir: 180, to: 'B_LUNG_BOT',   color: 'blue', vessel: 'Akciğer Atardamarı', reverseDir: 270 },
-      B_LUNG_BOT:   { dir: 270, to: 'B_LUNG_TOP',   color: 'blue', vessel: 'Akciğer Atardamarı', reverseDir: 0 },
-      B_LUNG_TOP:   { dir: 0,   to: 'AKCIGER',      color: 'blue', vessel: 'Akciğer Kılcalları', reverseDir: 90 },
-      AKCIGER:      { dir: 0,   to: 'R_LUNG_TOP',   color: 'red',  vessel: 'Akciğer Toplardamarı', reverseDir: 180 },
-      R_LUNG_TOP:   { dir: 90,  to: 'R_LUNG_BOT',   color: 'red',  vessel: 'Akciğer Toplardamarı', reverseDir: 180 },
-      R_LUNG_BOT:   { dir: 180, to: 'SOL_KARINCIK', color: 'red',  vessel: 'Sol Kulakçık → Sol Karıncık', reverseDir: 270 }
+      SOL_KARINCIK: { dir: 270, to: 'R_TOP_LEFT', color: 'red', vessel: 'Aort Atardamarı', reverseDir: 0 },
+      R_TOP_LEFT: { dir: 0, to: 'R_TOP_RIGHT', color: 'red', vessel: 'Aort Atardamarı', reverseDir: 90 },
+      R_TOP_RIGHT: { dir: 90, to: 'R_BOT_RIGHT', color: 'red', vessel: 'Vücut Atardamarı', reverseDir: 180 },
+      R_BOT_RIGHT: { dir: 180, to: 'VUCUT', color: 'red', vessel: 'Vücut Kılcalları', reverseDir: 270 },
+      VUCUT: { dir: 180, to: 'B_BOT_LEFT', color: 'blue', vessel: 'Alt Ana Toplardamar', reverseDir: 0 },
+      B_BOT_LEFT: { dir: 270, to: 'B_TOP_LEFT', color: 'blue', vessel: 'Ana Toplardamar', reverseDir: 0 },
+      B_TOP_LEFT: { dir: 0, to: 'SAG_KULAKCIK', color: 'blue', vessel: 'Üst Ana Toplardamar', reverseDir: 90 },
+      SAG_KULAKCIK: { dir: 90, to: 'SAG_KARINCIK', color: 'blue', vessel: 'Kalp Sağ Kapakçığı', reverseDir: 180 },
+      SAG_KARINCIK: { dir: 180, to: 'B_LUNG_BOT', color: 'blue', vessel: 'Akciğer Atardamarı', reverseDir: 270 },
+      B_LUNG_BOT: { dir: 270, to: 'B_LUNG_TOP', color: 'blue', vessel: 'Akciğer Atardamarı', reverseDir: 0 },
+      B_LUNG_TOP: { dir: 0, to: 'AKCIGER', color: 'blue', vessel: 'Akciğer Kılcalları', reverseDir: 90 },
+      AKCIGER: { dir: 0, to: 'R_LUNG_TOP', color: 'red', vessel: 'Akciğer Toplardamarı', reverseDir: 180 },
+      R_LUNG_TOP: { dir: 90, to: 'R_LUNG_BOT', color: 'red', vessel: 'Akciğer Toplardamarı', reverseDir: 180 },
+      R_LUNG_BOT: { dir: 180, to: 'SOL_KARINCIK', color: 'red', vessel: 'Sol Kulakçık → Sol Karıncık', reverseDir: 270 }
     };
 
     const MISSIONS = {
@@ -2297,7 +2299,7 @@
         optimalBlocks: 11,
         hint: 'İpucu: Kırmızı hatta köşeleri dönmek için "3 Defa Tekrarla" içine [Çizgiyi Takip Et + 90° Sağa Dön] koyabilirsin! Vücut hücrelerine ulaşınca önce Madde Alışverişi yap, sonra Kan Durumunu Kirli Kan (Mavi LED) yapıp "2 Defa Tekrarla" ile Sağ Kulakçığa dön.',
         summary: 'Harika! Büyük Kan Dolaşımı kalbin Sol Karıncığından başlar, oksijen bakımından zengin temiz kanı tüm vücut hücrelerine taşır, hücrelerde madde alışverişi yapıldıktan sonra kirli kanı kalbin Sağ Kulakçığına getirir.',
-        example: () => [
+        example: () =>[
           mkBlock('repeat', { count: 3 }, [
             mkBlock('follow_line'),
             mkBlock('turn_right')
@@ -2325,7 +2327,7 @@
         optimalBlocks: 10,
         hint: 'İpucu: Sağ karıncıktan sola doğru mavi hattı takip et. "2 Defa Tekrarla" içine [Çizgiyi Takip Et + 90° Sağa Dön] ekleyip bir kez daha Çizgiyi Takip Et dersen Akciğerlere ulaşırsın! Gaz değişimi sonrası Kırmızı LED yakıp aynı döngüyle kalbe dön.',
         summary: 'Mükemmel! Küçük Kan Dolaşımı kalbin Sağ Karıncığından başlar, karbondioksitçe zengin kirli kanı temizlenmek üzere Akciğerlere götürür ve oksijenlenmiş temiz kanı kalbin Sol Kulakçığına geri getirir.',
-        example: () => [
+        example: () =>[
           mkBlock('repeat', { count: 2 }, [
             mkBlock('follow_line'),
             mkBlock('turn_right')
@@ -2353,7 +2355,7 @@
         optimalBlocks: 22,
         hint: 'İpucu: Görev 1 ile Sağ Kulakçığa ulaştıktan sonra 90° Sağa Dön → Çizgiyi Takip Et (Sağ Karıncığa in) → 90° Sağa Dön adımlarını ekle. Ardından Görev 2 algoritmasıyla Akciğerlerden geçip Başla/Bitir noktasına ulaş!',
         summary: 'Süper Bilim İnsanı! Hem Büyük hem de Küçük Kan Dolaşımını tek bir kesintisiz döngüde hatasız kodladın. Kalp, akciğerler ve vücut hücreleri arasındaki yaşam döngüsünü başarıyla simüle ettin!',
-        example: () => [
+        example: () =>[
           mkBlock('repeat', { count: 3 }, [
             mkBlock('follow_line'),
             mkBlock('turn_right')
@@ -2403,16 +2405,16 @@
     function playSnapSound() { playTone(520, 0.07, 'triangle', 0.1); }
     function playErrorSound() {
       playTone(220, 0.16, 'sawtooth', 0.1);
-      setTimeout(() => playTone(165, 0.22, 'sawtooth', 0.1), 130);
+      setTimeout(() =>playTone(165, 0.22, 'sawtooth', 0.1), 130);
     }
     function playExchangeSound() {
       playTone(440, 0.1, 'sine', 0.12);
-      setTimeout(() => playTone(660, 0.14, 'sine', 0.12), 90);
-      setTimeout(() => playTone(880, 0.18, 'sine', 0.12), 180);
+      setTimeout(() =>playTone(660, 0.14, 'sine', 0.12), 90);
+      setTimeout(() =>playTone(880, 0.18, 'sine', 0.12), 180);
     }
     function playVictorySound() {
       [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
-        setTimeout(() => playTone(f, 0.22, 'triangle', 0.14), i * 110);
+        setTimeout(() =>playTone(f, 0.22, 'triangle', 0.14), i * 110);
       });
     }
 
@@ -2435,17 +2437,17 @@
     }
 
     const BLOCK_DEFS = {
-      follow_line:   { cat: 'motion',  icon: '🤖', label: 'Çizgiyi Takip Et (Kavşağa/Organa)' },
-      move_forward:  { cat: 'motion',  icon: '⬆️', label: 'İleri Git (100 birim)' },
-      turn_right:    { cat: 'motion',  icon: '↪️', label: '90° Sağa Dön' },
-      turn_left:     { cat: 'motion',  icon: '↩️', label: '90° Sola Dön' },
-      set_clean:     { cat: 'science', icon: '🔴', label: 'Kan Durumu: Temiz Kan (Kırmızı LED)' },
-      set_dirty:     { cat: 'science', icon: '🔵', label: 'Kan Durumu: Kirli Kan (Mavi LED)' },
-      lung_exchange: { cat: 'organ',   icon: '🫁', label: 'Akciğerlerde Gaz Değişimi (CO₂→O₂)' },
-      body_exchange: { cat: 'organ',   icon: '🧍', label: 'Vücut Hücrelerinde Madde Alışverişi (O₂→CO₂)' },
-      repeat:        { cat: 'control', icon: '🔁', label: 'Defa Tekrarla', isContainer: true },
-      if_color:      { cat: 'control', icon: '🔀', label: 'Eğer Çizgi Rengi', isContainer: true },
-      wait:          { cat: 'control', icon: '⏱️', label: 'Saniye Bekle' }
+      follow_line: { cat: 'motion', icon: '', label: 'Çizgiyi Takip Et (Kavşağa/Organa)' },
+      move_forward: { cat: 'motion', icon: '', label: 'İleri Git (100 birim)' },
+      turn_right: { cat: 'motion', icon: '', label: '90° Sağa Dön' },
+      turn_left: { cat: 'motion', icon: '', label: '90° Sola Dön' },
+      set_clean: { cat: 'science', icon: '', label: 'Kan Durumu: Temiz Kan (Kırmızı LED)' },
+      set_dirty: { cat: 'science', icon: '', label: 'Kan Durumu: Kirli Kan (Mavi LED)' },
+      lung_exchange: { cat: 'organ', icon: '', label: 'Akciğerlerde Gaz Değişimi (CO₂→O₂)' },
+      body_exchange: { cat: 'organ', icon: '', label: 'Vücut Hücrelerinde Madde Alışverişi (O₂→CO₂)' },
+      repeat: { cat: 'control', icon: '', label: 'Defa Tekrarla', isContainer: true },
+      if_color: { cat: 'control', icon: '', label: 'Eğer Çizgi Rengi', isContainer: true },
+      wait: { cat: 'control', icon: '', label: 'Saniye Bekle' }
     };
 
     // Per-mission saved workspace scripts & stars
@@ -2492,18 +2494,18 @@
     function containsBlockId(block, targetId) {
       if (block.id === targetId) return true;
       if (block.children) {
-        return block.children.some(c => containsBlockId(c, targetId));
+        return block.children.some(c =>containsBlockId(c, targetId));
       }
       return false;
     }
 
     /* ----- SVG MBLOCK / SCRATCH 3.0 SHAPE ENGINE ----- */
     const MBLOCK_COLORS = {
-      motion:  { fill: '#4C97FF', stroke: '#3373CC' },
+      motion: { fill: '#4C97FF', stroke: '#3373CC' },
       science: { fill: '#0FBD8C', stroke: '#0A946D' },
-      organ:   { fill: '#9966FF', stroke: '#7744DD' },
+      organ: { fill: '#9966FF', stroke: '#7744DD' },
       control: { fill: '#FFAB19', stroke: '#CF8B17' },
-      event:   { fill: '#FFBF00', stroke: '#CC9900' }
+      event: { fill: '#FFBF00', stroke: '#CC9900' }
     };
 
     function createMBlockSvg(kind, cat) {
@@ -2560,7 +2562,7 @@
       const rootDz = document.getElementById('rootDropzone');
       rootDz.innerHTML = '';
       renderBlockList(workspaceBlocks, rootDz, 'root');
-      document.getElementById('blockCounter').textContent = countBlocks(workspaceBlocks) + ' Blok';
+      document.getElementById('blockCounter').textContent = countBlocks(workspaceBlocks) + 'Blok';
     }
 
     function renderBlockList(list, containerEl, containerId) {
@@ -2591,7 +2593,7 @@
           setupWorkspaceBlockDrag(header, blk.id);
 
           if (blk.type === 'repeat') {
-            header.innerHTML = `<span>${def.icon}</span>`;
+            header.innerHTML = ``;
             const inp = document.createElement('input');
             inp.type = 'number';
             inp.min = 1;
@@ -2602,19 +2604,19 @@
               blk.params.count = Math.max(1, Math.min(20, parseInt(e.target.value, 10) || 1));
               e.target.value = blk.params.count;
             });
-            inp.addEventListener('mousedown', (e) => e.stopPropagation());
+            inp.addEventListener('mousedown', (e) =>e.stopPropagation());
             header.appendChild(inp);
             const txt = document.createElement('span');
             txt.textContent = 'Defa Tekrarla';
             header.appendChild(txt);
           } else if (blk.type === 'if_color') {
-            header.innerHTML = `<span>${def.icon}</span><span>Eğer (Çizgi Rengi ==</span>`;
+            header.innerHTML = `<span>Eğer (Çizgi Rengi ==</span>`;
             const sel = document.createElement('select');
             sel.className = 'block-select';
             sel.innerHTML = `<option value="blue">Mavi</option><option value="red">Kırmızı</option>`;
             sel.value = blk.params.color;
             sel.addEventListener('change', (e) => { blk.params.color = e.target.value; });
-            sel.addEventListener('mousedown', (e) => e.stopPropagation());
+            sel.addEventListener('mousedown', (e) =>e.stopPropagation());
             header.appendChild(sel);
             const txt = document.createElement('span');
             txt.textContent = ') İse';
@@ -2648,7 +2650,7 @@
           setupWorkspaceBlockDrag(el, blk.id);
 
           if (blk.type === 'wait') {
-            el.innerHTML = `<span>${def.icon}</span>`;
+            el.innerHTML = ``;
             const inp = document.createElement('input');
             inp.type = 'number';
             inp.min = 0.5;
@@ -2660,13 +2662,13 @@
               blk.params.seconds = Math.max(0.5, Math.min(10, parseFloat(e.target.value) || 1));
               e.target.value = blk.params.seconds;
             });
-            inp.addEventListener('mousedown', (e) => e.stopPropagation());
+            inp.addEventListener('mousedown', (e) =>e.stopPropagation());
             el.appendChild(inp);
             const txt = document.createElement('span');
             txt.textContent = 'Saniye Bekle';
             el.appendChild(txt);
           } else {
-            el.innerHTML = `<span>${def.icon}</span><span>${def.label}</span>`;
+            el.innerHTML = `<span>${def.label}</span>`;
           }
 
           el.appendChild(createBlockControls(list, idx, blk.id));
@@ -2695,10 +2697,10 @@
       const upBtn = document.createElement('button');
       upBtn.className = 'ws-mini-act';
       upBtn.title = 'Yukarı Taşı';
-      upBtn.textContent = '▲';
+      upBtn.textContent = '';
       upBtn.onclick = (e) => {
         e.stopPropagation();
-        if (idx > 0) {
+        if (idx >0) {
           [list[idx - 1], list[idx]] = [list[idx], list[idx - 1]];
           playSnapSound();
           renderWorkspace();
@@ -2708,7 +2710,7 @@
       const downBtn = document.createElement('button');
       downBtn.className = 'ws-mini-act';
       downBtn.title = 'Aşağı Taşı';
-      downBtn.textContent = '▼';
+      downBtn.textContent = '';
       downBtn.onclick = (e) => {
         e.stopPropagation();
         if (idx < list.length - 1) {
@@ -2780,7 +2782,7 @@
 
         removeBlockById(workspaceBlocks, dragState.blockId);
         const refreshedTarget = findContainerById(workspaceBlocks, targetContainerId);
-        if (insertIndex === null || insertIndex > refreshedTarget.length) {
+        if (insertIndex === null || insertIndex >refreshedTarget.length) {
           refreshedTarget.push(moving);
         } else {
           refreshedTarget.splice(insertIndex, 0, moving);
@@ -2849,10 +2851,10 @@
 
     function getDirText(deg) {
       const d = normAngle(deg);
-      if (d === 0) return '➡️ Sağ';
-      if (d === 90) return '⬇️ Aşağı';
-      if (d === 180) return '⬅️ Sol';
-      return '⬆️ Yukarı';
+      if (d === 0) return 'Sağ';
+      if (d === 90) return 'Aşağı';
+      if (d === 180) return 'Sol';
+      return 'Yukarı';
     }
 
     function getCurrentSensorColor() {
@@ -2930,7 +2932,7 @@
           el.style.setProperty('--dx', item.dx);
           el.style.setProperty('--dy', item.dy);
           fx.appendChild(el);
-          setTimeout(() => el.remove(), 1450);
+          setTimeout(() =>el.remove(), 1450);
         }, item.delay);
       });
     }
@@ -2940,7 +2942,7 @@
       const icon = document.getElementById('toastIcon');
       document.getElementById('toastMsg').textContent = msg;
       toast.className = `stage-toast show ${type}`;
-      icon.textContent = type === 'error' ? '🚨' : type === 'success' ? '✅' : '💡';
+      icon.textContent = type === 'error' ? 'Hata:' : type === 'success' ? 'Bilgi:' : 'Not:';
     }
 
     function hideToast() {
@@ -2983,7 +2985,7 @@
     }
 
     function clearExecutingHighlight() {
-      document.querySelectorAll('.ws-block-item.executing').forEach(el => el.classList.remove('executing'));
+      document.querySelectorAll('.ws-block-item.executing').forEach(el =>el.classList.remove('executing'));
     }
 
     function highlightBlock(blockId) {
@@ -2996,7 +2998,7 @@
     }
 
     function sleep(ms) {
-      return new Promise(resolve => setTimeout(resolve, ms / sim.speed));
+      return new Promise(resolve =>setTimeout(resolve, ms / sim.speed));
     }
 
     function animateMove(targetX, targetY, color) {
@@ -3121,7 +3123,7 @@
         sim.visitedLungs = true;
         playExchangeSound();
         spawnGasFX(NODES.AKCIGER.x, NODES.AKCIGER.y, 'lungs');
-        showToast('🫁 Akciğerlerde gaz değişimi yapıldı: CO₂ dışarı verildi, O₂ kana alındı!', 'info');
+        showToast('Akciğerlerde gaz değişimi yapıldı: CO₂ dışarı verildi, O₂ kana alındı!', 'info');
         await sleep(1100);
       } else if (blk.type === 'body_exchange') {
         if (sim.node !== 'VUCUT') {
@@ -3131,7 +3133,7 @@
         sim.visitedBody = true;
         playExchangeSound();
         spawnGasFX(NODES.VUCUT.x, NODES.VUCUT.y, 'body');
-        showToast('🧍 Vücut hücrelerinde madde alışverişi yapıldı: O₂ hücrelere verildi, CO₂ kana alındı!', 'info');
+        showToast('Vücut hücrelerinde madde alışverişi yapıldı: O₂ hücrelere verildi, CO₂ kana alındı!', 'info');
         await sleep(1100);
       } else if (blk.type === 'follow_line' || blk.type === 'move_forward') {
         await handleMovement(blk.type === 'move_forward');
@@ -3246,12 +3248,12 @@
 
       const avg = (scienceScore + algoScore) / 2;
       const stars = avg >= 90 ? 3 : avg >= 75 ? 2 : 1;
-      if (stars > missionStars[currentMissionId]) {
+      if (stars >missionStars[currentMissionId]) {
         missionStars[currentMissionId] = stars;
-        document.getElementById(`tabStar${currentMissionId}`).textContent = '★'.repeat(stars);
+        document.getElementById(`tabStar${currentMissionId}`).textContent = `${stars}/3`;
       }
 
-      document.getElementById('modalStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+      document.getElementById('modalStars').textContent = `Puan: ${stars} / 3 Yıldız`;
       document.getElementById('modalTitle').textContent = `Tebrikler! ${m.title.split(':')[0]} Tamamlandı!`;
       document.getElementById('modalSubtitle').textContent =
         stars === 3 ? 'Hem fen bilgisinde hem algoritmik düşünmede kusursuz bir performans!' : 'Görevi başarıyla tamamladın! Daha az blok veya sıfır hata ile 3 yıldızı hedefleyebilirsin.';
@@ -3262,12 +3264,12 @@
 
       document.getElementById('modalAlgoScore').textContent = `${algoScore} / 100`;
       document.getElementById('modalAlgoNote').textContent = algoNote;
-      document.getElementById('modalScienceSummary').textContent = '🔬 Fen Özeti: ' + m.summary;
+      document.getElementById('modalScienceSummary').textContent = 'Fen Özeti: ' + m.summary;
 
       const nextBtn = document.getElementById('modalNextBtn');
       if (currentMissionId < 3) {
         nextBtn.style.display = 'inline-block';
-        nextBtn.textContent = `Görev ${currentMissionId + 1}'e Geç ➜`;
+        nextBtn.textContent = `Görev ${currentMissionId + 1}'e Geç `;
       } else {
         nextBtn.style.display = 'none';
       }
@@ -3345,7 +3347,7 @@
     }
 
     document.querySelectorAll('.mission-tab').forEach(btn => {
-      btn.addEventListener('click', () => switchMission(parseInt(btn.dataset.mission, 10)));
+      btn.addEventListener('click', () =>switchMission(parseInt(btn.dataset.mission, 10)));
     });
 
     document.getElementById('runBtn').addEventListener('click', runSimulation);
@@ -3358,7 +3360,7 @@
       showToast('Simülasyon durduruldu.', 'info');
     });
 
-    document.getElementById('resetBtn').addEventListener('click', () => resetSimulation(true));
+    document.getElementById('resetBtn').addEventListener('click', () =>resetSimulation(true));
 
     document.getElementById('clearWsBtn').addEventListener('click', () => {
       if (sim.running) resetSimulation();
@@ -3376,15 +3378,15 @@
       const exBtn = document.getElementById('loadExampleBtn');
       const relockBtn = document.getElementById('relockTeacherBtn');
       if (teacherHelpersUnlocked) {
-        hintBtn.textContent = '💡 İpucu';
+        hintBtn.textContent = 'İpucu';
         hintBtn.className = 'mini-btn hint-btn';
-        exBtn.textContent = '✨ Örnek Kod';
+        exBtn.textContent = 'Örnek Kod';
         exBtn.className = 'mini-btn';
         relockBtn.style.display = 'inline-block';
       } else {
-        hintBtn.textContent = '🔒 İpucu';
+        hintBtn.textContent = 'İpucu (Kilitli)';
         hintBtn.className = 'mini-btn locked-btn';
-        exBtn.textContent = '🔒 Örnek Kod';
+        exBtn.textContent = 'Örnek Kod (Kilitli)';
         exBtn.className = 'mini-btn locked-btn';
         relockBtn.style.display = 'none';
       }
@@ -3399,7 +3401,7 @@
         workspaceBlocks = missionScripts[currentMissionId];
         playSnapSound();
         renderWorkspace();
-        showToast('Örnek çözüm çalışma alanına yüklendi! "🚩 Çalıştır" butonuna basarak izleyebilirsin.', 'success');
+        showToast('Örnek çözüm çalışma alanına yüklendi! " Çalıştır" butonuna basarak izleyebilirsin.', 'success');
       }
     }
 
@@ -3412,11 +3414,11 @@
       document.getElementById('inpUnlockPass').value = '';
       document.getElementById('teacherUnlockMsg').className = 'auth-msg';
       document.getElementById('teacherUnlockModal').classList.add('open');
-      setTimeout(() => document.getElementById('inpUnlockPass').focus(), 80);
+      setTimeout(() =>document.getElementById('inpUnlockPass').focus(), 80);
     }
 
-    document.getElementById('hintBtn').addEventListener('click', () => requestTeacherAction('hint'));
-    document.getElementById('loadExampleBtn').addEventListener('click', () => requestTeacherAction('example'));
+    document.getElementById('hintBtn').addEventListener('click', () =>requestTeacherAction('hint'));
+    document.getElementById('loadExampleBtn').addEventListener('click', () =>requestTeacherAction('example'));
 
     document.getElementById('relockTeacherBtn').addEventListener('click', () => {
       teacherHelpersUnlocked = false;
@@ -3459,12 +3461,12 @@
           // LocalStorage fallback when offline
           const users = lsGet(LS_KEYS.users, []);
           const encoded = btoa(unescape(encodeURIComponent(password)));
-          if (users.some(u => u.role === 'teacher' && u.password === encoded)) verified = true;
+          if (users.some(u =>u.role === 'teacher' && u.password === encoded)) verified = true;
         }
       } catch {
         const users = lsGet(LS_KEYS.users, []);
         const encoded = btoa(unescape(encodeURIComponent(password)));
-        if (users.some(u => u.role === 'teacher' && u.password === encoded)) verified = true;
+        if (users.some(u =>u.role === 'teacher' && u.password === encoded)) verified = true;
       }
       btn.disabled = false;
 
@@ -3518,9 +3520,9 @@
       btnCodingFull.addEventListener('click', () => {
         const active = ws.classList.toggle('mode-coding-full');
         ws.classList.remove('mode-sim-full');
-        btnSimFull.textContent = '⛶ Büyüt';
+        btnSimFull.textContent = 'Büyüt';
         btnCodingFull.classList.toggle('active', active);
-        btnCodingFull.textContent = active ? '◫ Bölünmüş Ekran' : '⛶ Sadece Kodlama';
+        btnCodingFull.textContent = active ? 'Bölünmüş Ekran' : 'Sadece Kodlama';
       });
 
       // Fullscreen Simulation Only
@@ -3528,8 +3530,8 @@
         const active = ws.classList.toggle('mode-sim-full');
         ws.classList.remove('mode-coding-full');
         btnCodingFull.classList.remove('active');
-        btnCodingFull.textContent = '⛶ Sadece Kodlama';
-        btnSimFull.textContent = active ? '◫ Bölünmüş' : '⛶ Büyüt';
+        btnCodingFull.textContent = 'Sadece Kodlama';
+        btnSimFull.textContent = active ? 'Bölünmüş' : 'Büyüt';
       });
 
       // Map Zoom In / Out
@@ -3551,7 +3553,7 @@
     document.querySelectorAll('.speed-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         sim.speed = parseInt(btn.dataset.speed, 10);
-        document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.speed-btn').forEach(b =>b.classList.remove('active'));
         btn.classList.add('active');
       });
     });
@@ -3559,12 +3561,12 @@
     document.getElementById('toggleLabelsBtn').addEventListener('click', (e) => {
       const labels = document.getElementById('mapLabels');
       const hidden = labels.classList.toggle('hidden');
-      e.currentTarget.textContent = hidden ? '🏷️ Etiketler: Kapalı' : '🏷️ Etiketler: Açık';
+      e.currentTarget.textContent = hidden ? 'Etiketler: Kapalı' : 'Etiketler: Açık';
     });
 
     document.getElementById('toggleSoundBtn').addEventListener('click', (e) => {
       soundEnabled = !soundEnabled;
-      e.currentTarget.textContent = soundEnabled ? '🔊 Ses: Açık' : '🔇 Ses: Kapalı';
+      e.currentTarget.textContent = soundEnabled ? 'Ses: Açık' : 'Ses: Kapalı';
     });
 
     document.getElementById('modalCloseBtn').addEventListener('click', () => {
@@ -3591,11 +3593,11 @@
     };
 
     const appSession = {
-      user: null,    // { id, full_name, email, role, group_no, class_name, school_name, daily_limit }
+      user: null, // { id, full_name, email, role, group_no, class_name, school_name, daily_limit }
       quota: { dailyLimit: 15, usedToday: 0, remaining: 15, exceeded: false, resetLabel: 'Yarın 00:00 (TSİ)' },
       dbMode: 'vercel-postgres',
-      authMode: 'login',   // 'login' | 'register'
-      regRole: 'student'   // 'student' | 'teacher'
+      authMode: 'login', // 'login' | 'register'
+      regRole: 'student' // 'student' | 'teacher'
     };
 
     function lsGet(key, fallback) {
@@ -3614,7 +3616,7 @@
     }
 
     function updateDbBadges() {
-      const text = appSession.dbMode === 'vercel-postgres' ? '☁️ Vercel Postgres (Neon)' : '💾 Yerel Veritabanı';
+      const text = appSession.dbMode === 'vercel-postgres' ? 'Vercel Postgres (Neon)' : 'Yerel Veritabanı';
       const b1 = document.getElementById('entryDbBadge');
       const b2 = document.getElementById('dashDbBadge');
       if (b1) b1.textContent = text;
@@ -3716,7 +3718,7 @@
         const email = data.email.trim().toLowerCase();
 
         if (action === 'register') {
-          if (users.some(u => u.email === email)) {
+          if (users.some(u =>u.email === email)) {
             return { ok: false, error: 'Bu e-posta adresi zaten kayıtlı.' };
           }
           const user = {
@@ -3734,7 +3736,7 @@
           lsSet(LS_KEYS.users, users);
           if (user.role === 'student' && user.group_no) {
             const groups = lsGet(LS_KEYS.groups, []);
-            if (!groups.some(g => g.group_no === user.group_no)) {
+            if (!groups.some(g =>g.group_no === user.group_no)) {
               groups.push({ group_no: user.group_no, student_names: user.full_name, class_name: user.class_name, created_at: new Date().toISOString(), last_active_at: new Date().toISOString() });
               lsSet(LS_KEYS.groups, groups);
             }
@@ -3745,7 +3747,7 @@
           return { ok: true, user: safeUser, quota: computeLocalQuota(safeUser) };
         } else {
           const encoded = btoa(unescape(encodeURIComponent(data.password)));
-          const found = users.find(u => u.email === email && u.password === encoded);
+          const found = users.find(u =>u.email === email && u.password === encoded);
           if (!found) {
             return { ok: false, error: 'E-posta veya şifre hatalı.' };
           }
@@ -3855,8 +3857,8 @@
       },
 
       async deleteGroup(groupNo) {
-        const groups = lsGet(LS_KEYS.groups, []).filter(g => g.group_no !== groupNo);
-        const attempts = lsGet(LS_KEYS.attempts, []).filter(a => a.group_no !== groupNo);
+        const groups = lsGet(LS_KEYS.groups, []).filter(g =>g.group_no !== groupNo);
+        const attempts = lsGet(LS_KEYS.attempts, []).filter(a =>a.group_no !== groupNo);
         lsSet(LS_KEYS.groups, groups);
         lsSet(LS_KEYS.attempts, attempts);
         try {
@@ -3911,27 +3913,27 @@
       return Array.from(map.values()).map(g => {
         const total = g.attempts.length;
         const errors = g.attempts.filter(a => !a.is_success).length;
-        const successes = g.attempts.filter(a => a.is_success);
+        const successes = g.attempts.filter(a =>a.is_success);
 
         const missionBest = { 1: null, 2: null, 3: null };
         for (const a of successes) {
           const m = a.mission_id;
-          if (!missionBest[m] || a.stars > missionBest[m].stars || (a.stars === missionBest[m].stars && a.science_score > missionBest[m].science_score)) {
+          if (!missionBest[m] || a.stars >missionBest[m].stars || (a.stars === missionBest[m].stars && a.science_score >missionBest[m].science_score)) {
             missionBest[m] = a;
           }
         }
 
-        const completedList = [1, 2, 3].map(m => missionBest[m]).filter(Boolean);
+        const completedList = [1, 2, 3].map(m =>missionBest[m]).filter(Boolean);
         const avgScience = completedList.length
-          ? Math.round(completedList.reduce((s, a) => s + Number(a.science_score || 0), 0) / completedList.length)
+          ? Math.round(completedList.reduce((s, a) =>s + Number(a.science_score || 0), 0) / completedList.length)
           : 0;
         const avgAlgo = completedList.length
-          ? Math.round(completedList.reduce((s, a) => s + Number(a.algo_score || 0), 0) / completedList.length)
+          ? Math.round(completedList.reduce((s, a) =>s + Number(a.algo_score || 0), 0) / completedList.length)
           : 0;
-        const totalStars = completedList.reduce((s, a) => s + Number(a.stars || 0), 0);
-        const minBlocks = successes.length ? Math.min(...successes.map(a => Number(a.blocks_used || 999))) : 0;
-        const usedLoop = g.attempts.some(a => a.used_loop);
-        const usedCondition = g.attempts.some(a => a.used_condition);
+        const totalStars = completedList.reduce((s, a) =>s + Number(a.stars || 0), 0);
+        const minBlocks = successes.length ? Math.min(...successes.map(a =>Number(a.blocks_used || 999))) : 0;
+        const usedLoop = g.attempts.some(a =>a.used_loop);
+        const usedCondition = g.attempts.some(a =>a.used_condition);
         const lastError = (g.attempts.find(a => !a.is_success && a.error_message) || {}).error_message || 'Hata yok';
 
         return {
@@ -3948,11 +3950,11 @@
           usedCondition,
           lastError
         };
-      }).sort((a, b) => new Date(b.last_active_at) - new Date(a.last_active_at));
+      }).sort((a, b) =>new Date(b.last_active_at) - new Date(a.last_active_at));
     }
 
     function escapeHtml(str) {
-      return String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+      return String(str || '').replace(/[&<>"']/g, s =>({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
     }
 
     /* ----- TEACHER DASHBOARD RENDERING ----- */
@@ -3974,9 +3976,9 @@
       const totalGroups = lastAggregatedData.length;
       const totalAttempts = attempts.length;
       const totalErrors = attempts.filter(a => !a.is_success).length;
-      const scoredGroups = lastAggregatedData.filter(g => g.avgScience > 0);
+      const scoredGroups = lastAggregatedData.filter(g =>g.avgScience >0);
       const classAvg = scoredGroups.length
-        ? Math.round(scoredGroups.reduce((s, g) => s + g.avgScience, 0) / scoredGroups.length)
+        ? Math.round(scoredGroups.reduce((s, g) =>s + g.avgScience, 0) / scoredGroups.length)
         : 0;
 
       document.getElementById('kpiGroups').textContent = totalGroups;
@@ -3989,22 +3991,22 @@
         tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:#64748b; padding:18px;">Henüz kayıtlı grup çalışması yok. Öğrenciler "Grup No" girip simülasyonu çalıştırdıkça veriler burada canlı listelenir.</td></tr>';
       } else {
         tbody.innerHTML = lastAggregatedData.map(g => {
-          const mBadge = (id) => g.missionBest[id]
-            ? `<span class="pill-ok">G${id}: ${'★'.repeat(g.missionBest[id].stars)}</span>`
+          const mBadge = (id) =>g.missionBest[id]
+            ? `<span class="pill-ok">G${id}: ${g.missionBest[id].stars}/3</span>`
             : `<span class="pill-wait">G${id}: -</span>`;
           return `
             <tr>
               <td><strong>${escapeHtml(g.group_no)}</strong></td>
               <td><div>${escapeHtml(g.class_name)}</div><div style="font-size:11px; color:#64748b;">${escapeHtml(g.student_names)}</div></td>
               <td><strong>${g.totalAttempts}</strong></td>
-              <td><span class="${g.errorAttempts > 0 ? 'pill-err' : 'pill-ok'}">${g.errorAttempts}</span></td>
+              <td><span class="${g.errorAttempts >0 ? 'pill-err' : 'pill-ok'}">${g.errorAttempts}</span></td>
               <td style="display:flex; gap:4px; flex-wrap:wrap;">${mBadge(1)} ${mBadge(2)} ${mBadge(3)}</td>
               <td><strong>${g.avgScience}</strong></td>
               <td><strong>${g.avgAlgo}</strong></td>
-              <td style="color:#d97706; font-weight:900;">⭐ ${g.totalStars} / 9</td>
+              <td style="color:#d97706; font-weight:900;">${g.totalStars} / 9</td>
               <td style="white-space:nowrap;">
-                <button class="mini-btn" style="background:#eff6ff; border-color:#93c5fd; color:#1d4ed8;" onclick="openReportCardForGroup('${escapeHtml(g.group_no).replace(/'/g, "\\'")}')">📊 Karne</button>
-                <button class="mini-btn" style="background:#fef2f2; border-color:#fca5a5; color:#b91c1c;" onclick="deleteGroupRow('${escapeHtml(g.group_no).replace(/'/g, "\\'")}')">🗑️</button>
+                <button class="mini-btn" style="background:#eff6ff; border-color:#93c5fd; color:#1d4ed8;" onclick="openReportCardForGroup('${escapeHtml(g.group_no).replace(/'/g, "\\'")}')">Karne</button>
+                <button class="mini-btn" style="background:#fef2f2; border-color:#fca5a5; color:#b91c1c;" onclick="deleteGroupRow('${escapeHtml(g.group_no).replace(/'/g, "\\'")}')"></button>
               </td>
             </tr>
           `;
@@ -4043,8 +4045,8 @@
       });
       svg += `</svg>
       <div style="display:flex; gap:16px; justify-content:center; font-size:12px; font-weight:800; margin-top:4px;">
-        <span style="color:#16a34a;">■ Fen Bilgisi Puanı</span>
-        <span style="color:#2563eb;">■ Algoritma Verimliliği</span>
+        <span style="color:#16a34a;">Fen Bilgisi Puanı</span>
+        <span style="color:#2563eb;">Algoritma Verimliliği</span>
       </div>`;
       host.innerHTML = svg;
     }
@@ -4072,7 +4074,7 @@
       ];
 
       const rowsHtml = lastAggregatedData.map(g => {
-        const mTxt = (id) => g.missionBest[id] ? `Tamamlandı (${g.missionBest[id].stars} Yıldız)` : 'Tamamlanmadı';
+        const mTxt = (id) =>g.missionBest[id] ? `Tamamlandı (${g.missionBest[id].stars} Yıldız)` : 'Tamamlanmadı';
         const dt = new Date(g.last_active_at).toLocaleString('tr-TR');
         const cols = [
           g.group_no, g.class_name, g.student_names, g.totalAttempts,
@@ -4117,7 +4119,7 @@
       const { groups, attempts } = await DataStore.fetchAllData();
       const agg = aggregateGroups(groups, attempts);
       const targetNo = groupNo || (appSession.group ? appSession.group.groupNo : null);
-      let g = agg.find(x => x.group_no === targetNo);
+      let g = agg.find(x =>x.group_no === targetNo);
 
       if (!g) {
         g = {
@@ -4138,11 +4140,11 @@
         <div class="kpi-card"><div class="k-lbl">Toplam Deneme</div><div class="k-val">${g.totalAttempts}</div></div>
         <div class="kpi-card"><div class="k-lbl">Hatalı Deneme</div><div class="k-val" style="color:#dc2626;">${g.errorAttempts}</div></div>
         <div class="kpi-card"><div class="k-lbl">Fen / Algoritma Ort.</div><div class="k-val" style="color:#16a34a;">${g.avgScience} / ${g.avgAlgo}</div></div>
-        <div class="kpi-card"><div class="k-lbl">Toplam Yıldız</div><div class="k-val" style="color:#d97706;">⭐ ${g.totalStars} / 9</div></div>
+        <div class="kpi-card"><div class="k-lbl">Toplam Yıldız</div><div class="k-val" style="color:#d97706;">${g.totalStars} / 9</div></div>
       `;
 
       // Chart 1: SVG Bar Chart per Mission
-      const missions = [1, 2, 3].map(id => ({
+      const missions = [1, 2, 3].map(id =>({
         label: `Görev ${id}`,
         sci: g.missionBest[id] ? Number(g.missionBest[id].science_score) : 0,
         alg: g.missionBest[id] ? Number(g.missionBest[id].algo_score) : 0
@@ -4166,8 +4168,8 @@
       });
       barSvg += `</svg>
       <div style="display:flex; gap:14px; justify-content:center; font-size:11.5px; font-weight:800;">
-        <span style="color:#16a34a;">■ Fen Bilgisi</span>
-        <span style="color:#2563eb;">■ Algoritma Verimliliği</span>
+        <span style="color:#16a34a;">Fen Bilgisi</span>
+        <span style="color:#2563eb;">Algoritma Verimliliği</span>
       </div>`;
       document.getElementById('rcBarChart').innerHTML = barSvg;
 
@@ -4186,9 +4188,9 @@
             <text x="72" y="86" text-anchor="middle" font-size="11" font-weight="700" fill="#64748b">Başarı</text>
           </svg>
           <div style="font-size:12.5px; font-weight:800; line-height:1.8;">
-            <div style="color:#16a34a;">✅ Başarılı: ${g.successAttempts}</div>
-            <div style="color:#dc2626;">❌ Hatalı: ${g.errorAttempts}</div>
-            <div style="color:#334155;">📋 Toplam: ${g.totalAttempts}</div>
+            <div style="color:#16a34a;">Başarılı: ${g.successAttempts}</div>
+            <div style="color:#dc2626;">Hatalı: ${g.errorAttempts}</div>
+            <div style="color:#334155;">Toplam: ${g.totalAttempts}</div>
           </div>
         </div>
       `;
@@ -4198,11 +4200,11 @@
         { title: 'Büyük Kan Dolaşımı (Vücut Rotası)', done: Boolean(g.missionBest[1]), desc: 'Sol karıncık → Vücut hücreleri (madde alışverişi) → Sağ kulakçık.' },
         { title: 'Küçük Kan Dolaşımı (Akciğer Rotası)', done: Boolean(g.missionBest[2]), desc: 'Sağ karıncık → Akciğerler (gaz değişimi) → Sol kulakçık.' },
         { title: 'Kesintisiz Dolaşım & Tam Tur', done: Boolean(g.missionBest[3]), desc: 'Büyük ve küçük kan dolaşımını tek algoritmada birleştirme.' },
-        { title: 'Döngü, Koşul ve Hata Ayıklama', done: g.usedLoop || g.usedCondition, desc: `Döngü: ${g.usedLoop ? 'Kullanıldı ✅' : 'Henüz yok'} • Koşul: ${g.usedCondition ? 'Kullanıldı ✅' : 'Henüz yok'}` }
+        { title: 'Döngü, Koşul ve Hata Ayıklama', done: g.usedLoop || g.usedCondition, desc: `Döngü: ${g.usedLoop ? 'Kullanıldı ' : 'Henüz yok'} • Koşul: ${g.usedCondition ? 'Kullanıldı ' : 'Henüz yok'}` }
       ];
       document.getElementById('rcKazanimGrid').innerHTML = kazanimlar.map(k => `
         <div class="kazanim-item ${k.done ? 'done' : ''}">
-          <div style="font-weight:900; color:#0f172a; margin-bottom:3px;">${k.done ? '✅' : '⏳'} ${k.title}</div>
+          <div style="font-weight:900; color:#0f172a; margin-bottom:3px;">${k.done ? '' : ''} ${k.title}</div>
           <div style="color:#475569; font-size:12px;">${k.desc}</div>
         </div>
       `).join('');
@@ -4234,7 +4236,7 @@
       document.getElementById('entryModal').classList.remove('open');
 
       const label = user.role === 'teacher'
-        ? `👩‍🏫 ${user.full_name}`
+        ? ` ${user.full_name}`
         : `${user.group_no || user.full_name} (${user.class_name || '7-A'})`;
       document.getElementById('activeGroupLabel').textContent = label;
       document.getElementById('openTeacherBtn').style.display = user.role === 'teacher' ? 'inline-flex' : 'none';
@@ -4276,7 +4278,7 @@
       document.getElementById('tabAuthLogin').classList.add('active');
       document.getElementById('tabAuthRegister').classList.remove('active');
       document.getElementById('authRegisterFields').style.display = 'none';
-      document.getElementById('unifiedAuthSubmitBtn').textContent = '🚀 Oturum Aç ve Laboratuvara Gir';
+      document.getElementById('unifiedAuthSubmitBtn').textContent = 'Oturum Aç ve Laboratuvara Gir';
       document.getElementById('unifiedAuthMsg').className = 'auth-msg';
     });
 
@@ -4285,7 +4287,7 @@
       document.getElementById('tabAuthRegister').classList.add('active');
       document.getElementById('tabAuthLogin').classList.remove('active');
       document.getElementById('authRegisterFields').style.display = 'block';
-      document.getElementById('unifiedAuthSubmitBtn').textContent = '📝 Hesap Oluştur ve Başla';
+      document.getElementById('unifiedAuthSubmitBtn').textContent = 'Hesap Oluştur ve Başla';
       document.getElementById('unifiedAuthMsg').className = 'auth-msg';
     });
 
@@ -4407,7 +4409,7 @@
     document.getElementById('closeReportCardBtn').addEventListener('click', () => {
       document.getElementById('reportCardModal').classList.remove('open');
     });
-    document.getElementById('printReportBtn').addEventListener('click', () => window.print());
+    document.getElementById('printReportBtn').addEventListener('click', () =>window.print());
 
     // Initial session check (Auth Gate)
     (async function bootstrapSession() {
