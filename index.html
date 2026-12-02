@@ -1,0 +1,3592 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dolaşım Sistemi Robot Simülasyonu — 7. Sınıf Fen Bilimleri</title>
+  <style>
+    :root {
+      --bg-app: #eef4fb;
+      --bg-panel: #ffffff;
+      --border-soft: #d7e3f3;
+      --text-main: #1e293b;
+      --text-muted: #52637a;
+      --red-blood: #dc2626;
+      --red-soft: #fee2e2;
+      --blue-blood: #1d4ed8;
+      --blue-soft: #dbeafe;
+      --block-motion: #4c97ff;
+      --block-motion-dark: #3373cc;
+      --block-science: #0fbd8c;
+      --block-science-dark: #0a946d;
+      --block-organ: #9966ff;
+      --block-organ-dark: #7744dd;
+      --block-control: #ffab19;
+      --block-control-dark: #cf8b17;
+      --block-event: #ffbf00;
+      --block-event-dark: #cc9900;
+      --green-flag: #16a34a;
+      --stop-red: #ef4444;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.12);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Nunito', 'Segoe UI', 'Trebuchet MS', system-ui, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-main);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ===== TOP HEADER ===== */
+    header.topbar {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #991b1b 100%);
+      color: #fff;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.25);
+      z-index: 20;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      line-height: 1.15;
+    }
+
+    .brand-text p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.82);
+    }
+
+    .mission-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mission-tab {
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.18s ease;
+    }
+
+    .mission-tab:hover {
+      background: rgba(255, 255, 255, 0.24);
+      transform: translateY(-1px);
+    }
+
+    .mission-tab.active {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .mission-tab .badge-star {
+      font-size: 12px;
+      color: #f59e0b;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #fff;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    /* ===== MAIN SPLIT LAYOUT ===== */
+    main.workspace-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(380px, 44%) 1fr;
+      gap: 14px;
+      padding: 12px 14px;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* ===== LEFT PANEL: SIMULATION STAGE ===== */
+    .stage-panel {
+      background: var(--bg-panel);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      padding: 12px;
+      gap: 10px;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .mission-banner {
+      background: linear-gradient(90deg, #eff6ff 0%, #fef2f2 100%);
+      border: 1px solid #cbd5e1;
+      border-left: 5px solid #2563eb;
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .mission-banner h2 {
+      margin: 0 0 3px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .mission-banner p {
+      margin: 0;
+      font-size: 12.5px;
+      color: #334155;
+      line-height: 1.4;
+    }
+
+    .banner-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .mini-btn {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #1e293b;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .mini-btn:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    .mini-btn.hint-btn {
+      background: #fef9c3;
+      border-color: #facc15;
+      color: #854d0e;
+    }
+
+    .mini-btn.hint-btn:hover {
+      background: #fef08a;
+    }
+
+    /* Stage Viewport */
+    .stage-viewport {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 6px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .map-container {
+      position: relative;
+      height: 100%;
+      max-width: 100%;
+      aspect-ratio: 682 / 1024;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12);
+      overflow: hidden;
+    }
+
+    .map-image {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
+    .overlay-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Anatomical labels on map */
+    .map-labels {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+
+    .map-labels.hidden {
+      opacity: 0;
+    }
+
+    .anat-tag {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: rgba(15, 23, 42, 0.84);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      border: 1.5px solid rgba(255, 255, 255, 0.7);
+      letter-spacing: 0.2px;
+    }
+
+    .anat-tag.red-tag { background: rgba(185, 28, 28, 0.9); }
+    .anat-tag.blue-tag { background: rgba(29, 78, 216, 0.9); }
+    .anat-tag.organ-tag { background: rgba(109, 40, 217, 0.92); }
+
+    /* Target beacon pulse */
+    .target-beacon {
+      position: absolute;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 4;
+      pointer-events: none;
+      border: 3px solid #f59e0b;
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.85);
+      animation: beaconPulse 1.5s infinite ease-in-out;
+    }
+
+    @keyframes beaconPulse {
+      0%, 100% { transform: translate(-50%, -50%) scale(0.85); opacity: 0.9; }
+      50% { transform: translate(-50%, -50%) scale(1.25); opacity: 0.4; }
+    }
+
+    /* Robot Sprite */
+    .robot-wrapper {
+      position: absolute;
+      width: 11.5%;
+      aspect-ratio: 320 / 212;
+      transform: translate(-50%, -50%) rotate(-90deg);
+      transform-origin: center center;
+      z-index: 6;
+      pointer-events: none;
+      will-change: left, top, transform;
+      filter: drop-shadow(0 4px 6px rgba(15, 23, 42, 0.4));
+    }
+
+    .robot-wrapper img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+    }
+
+    /* LED indicator mounted on the robot */
+    .robot-led {
+      position: absolute;
+      left: 52%;
+      top: 50%;
+      width: 24%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      border: 2px solid #ffffff;
+      transition: background 0.25s, box-shadow 0.25s;
+    }
+
+    .robot-led.clean {
+      background: #ff2a2a;
+      box-shadow: 0 0 10px 4px rgba(239, 68, 68, 0.95), 0 0 22px 8px rgba(239, 68, 68, 0.65);
+      animation: ledGlowRed 1s infinite alternate;
+    }
+
+    .robot-led.dirty {
+      background: #2563eb;
+      box-shadow: 0 0 10px 4px rgba(59, 130, 246, 0.95), 0 0 22px 8px rgba(37, 99, 235, 0.65);
+      animation: ledGlowBlue 1s infinite alternate;
+    }
+
+    .robot-led.none {
+      background: #94a3b8;
+      box-shadow: 0 0 6px 2px rgba(148, 163, 184, 0.6);
+    }
+
+    @keyframes ledGlowRed {
+      from { box-shadow: 0 0 8px 3px rgba(239, 68, 68, 0.85), 0 0 18px 6px rgba(239, 68, 68, 0.5); }
+      to { box-shadow: 0 0 14px 6px rgba(255, 50, 50, 1), 0 0 28px 10px rgba(239, 68, 68, 0.85); }
+    }
+
+    @keyframes ledGlowBlue {
+      from { box-shadow: 0 0 8px 3px rgba(59, 130, 246, 0.85), 0 0 18px 6px rgba(37, 99, 235, 0.5); }
+      to { box-shadow: 0 0 14px 6px rgba(96, 165, 250, 1), 0 0 28px 10px rgba(37, 99, 235, 0.85); }
+    }
+
+    /* Gas Exchange Floating Particles */
+    .fx-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 8;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .gas-bubble {
+      position: absolute;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+      color: #fff;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+      animation: floatGas 1.4s ease-out forwards;
+      white-space: nowrap;
+    }
+
+    .gas-bubble.o2 {
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      border: 2px solid #fecaca;
+    }
+
+    .gas-bubble.co2 {
+      background: linear-gradient(135deg, #2563eb, #1e3a8a);
+      border: 2px solid #bfdbfe;
+    }
+
+    @keyframes floatGas {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+      20% { opacity: 1; transform: translate(-50%, -70%) scale(1.1); }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.95); }
+    }
+
+    /* Stage Feedback Toast (Pedagogical Error / Info) */
+    .stage-toast {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 12;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.4;
+      display: none;
+      align-items: flex-start;
+      gap: 10px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+      animation: slideUp 0.22s ease;
+    }
+
+    .stage-toast.show { display: flex; }
+    .stage-toast.error {
+      background: #fef2f2;
+      border: 2px solid #ef4444;
+      color: #7f1d1d;
+    }
+    .stage-toast.info {
+      background: #eff6ff;
+      border: 2px solid #3b82f6;
+      color: #1e3a8a;
+    }
+    .stage-toast.success {
+      background: #f0fdf4;
+      border: 2px solid #22c55e;
+      color: #14532d;
+    }
+
+    .stage-toast .toast-close {
+      margin-left: auto;
+      background: none;
+      border: none;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      color: inherit;
+      opacity: 0.7;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(14px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* Telemetry HUD */
+    .telemetry-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .tele-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 6px 8px;
+      text-align: center;
+    }
+
+    .tele-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.3px;
+    }
+
+    .tele-value {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tele-value.clean { color: var(--red-blood); }
+    .tele-value.dirty { color: var(--blue-blood); }
+
+    /* Controls Bar (Big Smartboard Buttons) */
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .ctrl-btn {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.12s, box-shadow 0.12s, filter 0.12s;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.18);
+    }
+
+    .ctrl-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
+    }
+
+    .ctrl-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-run {
+      flex: 1.4;
+      background: linear-gradient(180deg, #22c55e, #16a34a);
+      color: #fff;
+    }
+
+    .btn-stop {
+      flex: 0.9;
+      background: linear-gradient(180deg, #f87171, #dc2626);
+      color: #fff;
+    }
+
+    .btn-reset {
+      flex: 0.9;
+      background: linear-gradient(180deg, #f1f5f9, #e2e8f0);
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+    }
+
+    .speed-group {
+      display: flex;
+      background: #f1f5f9;
+      border-radius: 10px;
+      padding: 3px;
+      border: 1px solid #cbd5e1;
+    }
+
+    .speed-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 9px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #475569;
+      cursor: pointer;
+    }
+
+    .speed-btn.active {
+      background: #1e293b;
+      color: #fff;
+    }
+
+    /* ===== RIGHT PANEL: BLOCK CODING EDITOR ===== */
+    .editor-panel {
+      background: var(--bg-panel);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      grid-template-columns: 295px 1fr;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* Toolbox Palette */
+    .palette-col {
+      background: #f8fafc;
+      border-right: 1px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .col-header {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fff;
+      flex-shrink: 0;
+    }
+
+    .col-header h3 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 800;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .palette-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .cat-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .cat-title {
+      font-size: 11.5px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #334155;
+    }
+
+    .cat-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Scratch/mBlock Style Blocks */
+    .code-block {
+      position: relative;
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: grab;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.18);
+      transition: transform 0.12s, box-shadow 0.12s, outline 0.12s;
+      line-height: 1.25;
+      touch-action: none;
+    }
+
+    .code-block:active {
+      cursor: grabbing;
+    }
+
+    .palette-scroll .code-block:hover {
+      transform: translateX(3px);
+      filter: brightness(1.04);
+    }
+
+    .code-block.motion {
+      background: var(--block-motion);
+      border: 1.5px solid var(--block-motion-dark);
+    }
+
+    .code-block.science {
+      background: var(--block-science);
+      border: 1.5px solid var(--block-science-dark);
+    }
+
+    .code-block.organ {
+      background: var(--block-organ);
+      border: 1.5px solid var(--block-organ-dark);
+    }
+
+    .code-block.control {
+      background: var(--block-control);
+      border: 1.5px solid var(--block-control-dark);
+    }
+
+    .code-block.event-hat {
+      background: var(--block-event);
+      border: 2px solid var(--block-event-dark);
+      border-radius: 22px 22px 10px 10px;
+      padding: 12px 16px;
+      font-size: 13.5px;
+      color: #422006;
+      cursor: default;
+      box-shadow: 0 4px 0 rgba(180, 120, 0, 0.35);
+    }
+
+    /* Workspace Container */
+    .workspace-col {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background-color: #fbfdff;
+      background-image: radial-gradient(#cbd5e1 1.1px, transparent 1.1px);
+      background-size: 20px 20px;
+    }
+
+    .ws-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .block-counter {
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .clear-ws-btn {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .clear-ws-btn:hover {
+      background: #fecaca;
+    }
+
+    .workspace-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 20px 60px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .script-stack {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .dropzone {
+      min-height: 54px;
+      padding: 6px 0 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      border-radius: 10px;
+      transition: background 0.15s, outline 0.15s;
+    }
+
+    .dropzone.drag-over {
+      background: rgba(59, 130, 246, 0.12);
+      outline: 2px dashed #3b82f6;
+      outline-offset: 2px;
+    }
+
+    .dropzone-empty-hint {
+      border: 2px dashed #cbd5e1;
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #64748b;
+      background: rgba(255, 255, 255, 0.7);
+      pointer-events: none;
+    }
+
+    /* Workspace Block Wrapper */
+    .ws-block-item {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .ws-block-item.executing > .code-block,
+    .ws-block-item.executing > .c-block-shell {
+      outline: 4px solid #fde047;
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.9);
+      transform: scale(1.015);
+      z-index: 5;
+    }
+
+    .ws-block-controls {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .ws-mini-act {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: none;
+      background: rgba(0, 0, 0, 0.2);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ws-mini-act:hover {
+      background: rgba(0, 0, 0, 0.38);
+    }
+
+    /* C-Shaped Container Blocks (Repeat & If) */
+    .c-block-shell {
+      background: var(--block-control);
+      border: 1.5px solid var(--block-control-dark);
+      border-radius: 11px;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.18);
+      overflow: hidden;
+      transition: outline 0.12s, box-shadow 0.12s;
+    }
+
+    .c-block-header {
+      padding: 9px 12px;
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: grab;
+    }
+
+    .c-block-body {
+      margin-left: 18px;
+      padding: 6px 8px 6px 10px;
+      background: rgba(255, 255, 255, 0.92);
+      border-top-left-radius: 8px;
+      border-bottom-left-radius: 8px;
+      min-height: 46px;
+    }
+
+    .c-block-body .dropzone {
+      min-height: 36px;
+      padding: 2px 0;
+    }
+
+    .c-block-body .dropzone-empty-hint {
+      padding: 8px;
+      font-size: 11.5px;
+    }
+
+    .c-block-footer {
+      height: 14px;
+      background: var(--block-control);
+    }
+
+    /* Inline inputs inside blocks */
+    .block-input, .block-select {
+      background: #ffffff;
+      color: #0f172a;
+      border: none;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 12.5px;
+      font-weight: 900;
+      font-family: inherit;
+      text-align: center;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.18);
+    }
+
+    .block-input {
+      width: 48px;
+    }
+
+    .block-select {
+      cursor: pointer;
+      padding: 2px 10px;
+    }
+
+    /* ===== MODALS (Score / Victory & Hint) ===== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #fff;
+      border-radius: 20px;
+      max-width: 490px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.35);
+      text-align: center;
+      animation: popIn 0.24s ease;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .stars-row {
+      font-size: 42px;
+      letter-spacing: 6px;
+      margin: 6px 0 10px;
+    }
+
+    .modal-card h2 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      font-weight: 900;
+      color: #0f172a;
+    }
+
+    .modal-sub {
+      margin: 0 0 16px;
+      font-size: 13.5px;
+      color: #475569;
+      line-height: 1.5;
+    }
+
+    .score-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .score-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .score-box .s-lbl {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #64748b;
+      text-transform: uppercase;
+    }
+
+    .score-box .s-val {
+      font-size: 22px;
+      font-weight: 900;
+      color: #0f172a;
+      margin-top: 3px;
+    }
+
+    .score-box .s-note {
+      font-size: 11.5px;
+      color: #475569;
+      margin-top: 2px;
+    }
+
+    .science-summary {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 12.5px;
+      color: #166534;
+      text-align: left;
+      line-height: 1.45;
+      margin-bottom: 18px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .modal-btn {
+      padding: 11px 20px;
+      border-radius: 12px;
+      border: none;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .modal-btn.primary {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff;
+    }
+
+    .modal-btn.secondary {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 1024px) {
+      body { height: auto; overflow: auto; }
+      main.workspace-grid {
+        grid-template-columns: 1fr;
+        overflow: visible;
+      }
+      .stage-viewport { height: 520px; }
+      .editor-panel { grid-template-columns: 260px 1fr; min-height: 540px; }
+    }
+
+    /* ===== AUTH, TEACHER DASHBOARD & REPORT CARD STYLES ===== */
+    .user-pill {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .user-pill:hover { background: rgba(255, 255, 255, 0.3); }
+
+    .modal-card.wide {
+      max-width: 960px;
+      text-align: left;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 24px 28px;
+    }
+
+    .modal-card.entry-card {
+      max-width: 520px;
+      text-align: left;
+    }
+
+    .portal-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #f1f5f9;
+      padding: 5px;
+      border-radius: 12px;
+      margin: 14px 0 18px;
+    }
+
+    .portal-tab {
+      border: none;
+      background: transparent;
+      padding: 10px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .portal-tab.active {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1);
+    }
+
+    .sub-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .sub-tab {
+      flex: 1;
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      padding: 8px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #475569;
+      cursor: pointer;
+    }
+
+    .sub-tab.active {
+      background: #eff6ff;
+      border-color: #2563eb;
+      color: #1d4ed8;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      font-weight: 700;
+      color: #0f172a;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .form-input:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .auth-msg {
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: none;
+    }
+    .auth-msg.error { display: block; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+    .auth-msg.success { display: block; background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+
+    .dash-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+    }
+
+    .dash-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .kpi-card .k-lbl { font-size: 11px; font-weight: 800; color: #64748b; text-transform: uppercase; }
+    .kpi-card .k-val { font-size: 24px; font-weight: 900; color: #0f172a; margin-top: 4px; }
+
+    .dash-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .btn-excel {
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 3px 10px rgba(22, 163, 74, 0.25);
+    }
+    .btn-excel:hover { filter: brightness(1.06); }
+
+    .db-badge {
+      margin-left: auto;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .data-table-wrap {
+      overflow-x: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      margin-bottom: 18px;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    table.data-table th {
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: 800;
+      text-align: left;
+      padding: 10px 10px;
+      border-bottom: 1px solid #cbd5e1;
+      white-space: nowrap;
+    }
+
+    table.data-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      color: #1e293b;
+      vertical-align: middle;
+    }
+
+    table.data-table tr:hover td { background: #f8fafc; }
+
+    .pill-ok { background: #dcfce7; color: #166534; padding: 2px 8px; border-radius: 999px; font-weight: 800; font-size: 11px; }
+    .pill-err { background: #fee2e2; color: #991b1b; padding: 2px 8px; border-radius: 999px; font-weight: 800; font-size: 11px; }
+    .pill-wait { background: #f1f5f9; color: #64748b; padding: 2px 8px; border-radius: 999px; font-weight: 800; font-size: 11px; }
+
+    /* Report Card Charts Grid */
+    .report-charts-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 14px;
+      margin: 14px 0;
+    }
+
+    .chart-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .chart-box h4 {
+      margin: 0 0 10px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .kazanim-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .kazanim-item {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #2563eb;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+    }
+
+    .kazanim-item.done { border-left-color: #16a34a; background: #f0fdf4; }
+
+    @media print {
+      body * { visibility: hidden; }
+      #reportCardModal, #reportCardModal * { visibility: visible; }
+      #reportCardModal {
+        position: absolute;
+        inset: 0;
+        background: #fff !important;
+        padding: 0;
+      }
+      #reportCardModal .modal-card {
+        box-shadow: none;
+        max-width: 100%;
+        max-height: none;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- TOP NAVIGATION BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">🫀</div>
+      <div class="brand-text">
+        <h1>Dolaşım Sistemi Robot Simülasyonu</h1>
+        <p>7. Sınıf Fen Bilimleri • Blok Tabanlı Kodlama Laboratuvarı</p>
+      </div>
+    </div>
+
+    <nav class="mission-tabs" id="missionTabs">
+      <button class="mission-tab active" data-mission="1">
+        <span>🔴 Görev 1: Büyük Dolaşım</span>
+        <span class="badge-star" id="tabStar1"></span>
+      </button>
+      <button class="mission-tab" data-mission="2">
+        <span>🔵 Görev 2: Küçük Dolaşım</span>
+        <span class="badge-star" id="tabStar2"></span>
+      </button>
+      <button class="mission-tab" data-mission="3">
+        <span>🔄 Görev 3: Tam Tur</span>
+        <span class="badge-star" id="tabStar3"></span>
+      </button>
+    </nav>
+
+    <div class="header-actions">
+      <button class="user-pill" id="activeGroupPill" title="Grup No değiştir veya giriş ekranını aç">
+        👥 <span id="activeGroupLabel">Grup Seçilmedi</span>
+      </button>
+      <button class="icon-btn" id="openMyReportBtn" title="Grafikli Öğrenci / Grup Karnesini Gör">
+        📊 Karnem
+      </button>
+      <button class="icon-btn" id="openTeacherBtn" title="Öğretmen Paneli ve Excel Raporları">
+        👩‍🏫 Öğretmen
+      </button>
+      <button class="icon-btn" id="toggleLabelsBtn" title="Harita üzerindeki organ etiketlerini aç/kapat">
+        🏷️ Etiketler: Açık
+      </button>
+      <button class="icon-btn" id="toggleSoundBtn" title="Ses efektlerini aç/kapat">
+        🔊 Ses: Açık
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="workspace-grid">
+    <!-- LEFT: SIMULATION STAGE -->
+    <section class="stage-panel">
+      <div class="mission-banner" id="missionBanner">
+        <div>
+          <h2 id="missionTitle">Görev 1: Büyük Kan Dolaşımı (Vücut Rotası)</h2>
+          <p id="missionDesc">
+            Sol karıncıktan ("Başla" noktası) temiz kanla çık, kırmızı hattı takip ederek vücut hücrelerine ulaş. Madde alışverişi (O₂ bırak, CO₂ al) yapıp mavi hatla kalbin sağ kulakçığına dön!
+          </p>
+        </div>
+        <div class="banner-btns">
+          <button class="mini-btn hint-btn" id="hintBtn">💡 İpucu</button>
+          <button class="mini-btn" id="loadExampleBtn">✨ Örnek Kod</button>
+        </div>
+      </div>
+
+      <div class="stage-viewport">
+        <div class="map-container" id="mapContainer">
+          <img src="./assets/parkur.jpg" alt="Dolaşım Sistemi Robot Parkuru" class="map-image" />
+
+          <!-- Trail SVG (682 x 1024 coordinate space) -->
+          <svg class="overlay-svg" id="trailSvg" viewBox="0 0 682 1024" preserveAspectRatio="none"></svg>
+
+          <!-- Anatomical Labels Overlay -->
+          <div class="map-labels" id="mapLabels">
+            <div class="anat-tag organ-tag" style="left: 50%; top: 12%;">🫁 Akciğerler (Gaz Değişimi)</div>
+            <div class="anat-tag blue-tag" style="left: 36%; top: 41.5%;">Sağ Kulakçık</div>
+            <div class="anat-tag blue-tag" style="left: 36%; top: 61%;">Sağ Karıncık</div>
+            <div class="anat-tag red-tag" style="left: 62%; top: 41.5%;">Sol Kulakçık</div>
+            <div class="anat-tag organ-tag" style="left: 54.5%; top: 82%;">🧍 Vücut Hücreleri</div>
+          </div>
+
+          <!-- Target Goal Beacon -->
+          <div class="target-beacon" id="targetBeacon" style="left: 40.18%; top: 42.48%;"></div>
+
+          <!-- Robot Sprite -->
+          <div class="robot-wrapper" id="robotSprite">
+            <img src="./assets/robot.png" alt="Çizgi İzleyen Robot" />
+            <div class="robot-led clean" id="robotLed"></div>
+          </div>
+
+          <!-- O2 / CO2 Exchange FX Layer -->
+          <div class="fx-layer" id="fxLayer"></div>
+
+          <!-- Pedagogical Feedback Toast -->
+          <div class="stage-toast" id="stageToast">
+            <span id="toastIcon">⚠️</span>
+            <span id="toastMsg"></span>
+            <button class="toast-close" id="toastCloseBtn">×</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Telemetry HUD -->
+      <div class="telemetry-bar">
+        <div class="tele-card">
+          <div class="tele-label">Konum</div>
+          <div class="tele-value" id="hudPos">Sol Karıncık</div>
+        </div>
+        <div class="tele-card">
+          <div class="tele-label">Kan Durumu</div>
+          <div class="tele-value clean" id="hudBlood">Temiz Kan (O₂)</div>
+        </div>
+        <div class="tele-card">
+          <div class="tele-label">Çizgi Sensörü</div>
+          <div class="tele-value clean" id="hudSensor">Kırmızı Hat</div>
+        </div>
+        <div class="tele-card">
+          <div class="tele-label">Robot Yönü</div>
+          <div class="tele-value" id="hudDir">⬆️ Yukarı</div>
+        </div>
+      </div>
+
+      <!-- Big Touch Controls -->
+      <div class="controls-bar">
+        <button class="ctrl-btn btn-run" id="runBtn">🚩 Çalıştır</button>
+        <button class="ctrl-btn btn-stop" id="stopBtn" disabled>⏹ Durdur</button>
+        <button class="ctrl-btn btn-reset" id="resetBtn">↺ Sıfırla</button>
+        <div class="speed-group" title="Simülasyon Hızı">
+          <button class="speed-btn active" data-speed="1">1x</button>
+          <button class="speed-btn" data-speed="2">2x</button>
+          <button class="speed-btn" data-speed="3">3x</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: BLOCK CODING EDITOR -->
+    <section class="editor-panel">
+      <!-- Block Palette -->
+      <aside class="palette-col">
+        <div class="col-header">
+          <h3>🧩 Blok Paleti</h3>
+          <span style="font-size:11px; color:#64748b; font-weight:700;">Sürükle veya Tıkla</span>
+        </div>
+
+        <div class="palette-scroll" id="paletteScroll">
+          <!-- Hareket Blokları -->
+          <div class="cat-group">
+            <div class="cat-title">
+              <span class="cat-dot" style="background: var(--block-motion);"></span>
+              Hareket Blokları
+            </div>
+            <div class="code-block motion" draggable="true" data-type="follow_line">
+              <span>🤖</span> Çizgiyi Takip Et (Kavşağa/Organa)
+            </div>
+            <div class="code-block motion" draggable="true" data-type="move_forward">
+              <span>⬆️</span> İleri Git (100 birim)
+            </div>
+            <div class="code-block motion" draggable="true" data-type="turn_right">
+              <span>↪️</span> 90° Sağa Dön
+            </div>
+            <div class="code-block motion" draggable="true" data-type="turn_left">
+              <span>↩️</span> 90° Sola Dön
+            </div>
+          </div>
+
+          <!-- Fen Bilimleri / Sensör Blokları -->
+          <div class="cat-group">
+            <div class="cat-title">
+              <span class="cat-dot" style="background: var(--block-science);"></span>
+              Fen Bilimleri &amp; Sensör
+            </div>
+            <div class="code-block science" draggable="true" data-type="set_clean">
+              <span>🔴</span> Kan Durumu: Temiz Kan (Kırmızı LED)
+            </div>
+            <div class="code-block science" draggable="true" data-type="set_dirty">
+              <span>🔵</span> Kan Durumu: Kirli Kan (Mavi LED)
+            </div>
+            <div class="code-block organ" draggable="true" data-type="lung_exchange">
+              <span>🫁</span> Akciğerlerde Gaz Değişimi (CO₂→O₂)
+            </div>
+            <div class="code-block organ" draggable="true" data-type="body_exchange">
+              <span>🧍</span> Vücut Hücrelerinde Madde Alışverişi (O₂→CO₂)
+            </div>
+          </div>
+
+          <!-- Kontrol Blokları -->
+          <div class="cat-group">
+            <div class="cat-title">
+              <span class="cat-dot" style="background: var(--block-control);"></span>
+              Kontrol Blokları
+            </div>
+            <div class="code-block control" draggable="true" data-type="repeat">
+              <span>🔁</span> [3] Defa Tekrarla (Döngü)
+            </div>
+            <div class="code-block control" draggable="true" data-type="if_color">
+              <span>🔀</span> Eğer (Çizgi Rengi == Mavi) İse
+            </div>
+            <div class="code-block control" draggable="true" data-type="wait">
+              <span>⏱️</span> [2] Saniye Bekle
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Workspace Canvas -->
+      <div class="workspace-col">
+        <div class="col-header">
+          <h3>🛠️ Kodlama Çalışma Alanı</h3>
+          <div class="ws-meta">
+            <span class="block-counter" id="blockCounter">0 Blok</span>
+            <button class="clear-ws-btn" id="clearWsBtn">🗑️ Temizle</button>
+          </div>
+        </div>
+
+        <div class="workspace-area" id="workspaceArea">
+          <div class="script-stack">
+            <!-- Event Hat Block -->
+            <div class="code-block event-hat">
+              <span>🚩</span> Başlat (Yeşil Bayrağa Tıklanınca)
+            </div>
+            <!-- Root Dropzone -->
+            <div class="dropzone" id="rootDropzone" data-container-id="root">
+              <div class="dropzone-empty-hint">
+                Soldaki blokları buraya sürükleyip bırakın veya bloklara tıklayarak ekleyin!
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- VICTORY & SCORING MODAL -->
+  <div class="modal-backdrop" id="victoryModal">
+    <div class="modal-card">
+      <div class="stars-row" id="modalStars">⭐⭐⭐</div>
+      <h2 id="modalTitle">Tebrikler! Görev Tamamlandı!</h2>
+      <p class="modal-sub" id="modalSubtitle"></p>
+
+      <div class="score-grid">
+        <div class="score-box">
+          <div class="s-lbl">Fen Bilgisi Doğruluğu</div>
+          <div class="s-val" id="modalScienceScore">100 / 100</div>
+          <div class="s-note" id="modalScienceNote">Hatasız dolaşım!</div>
+        </div>
+        <div class="score-box">
+          <div class="s-lbl">Algoritma Verimliliği</div>
+          <div class="s-val" id="modalAlgoScore">100 / 100</div>
+          <div class="s-note" id="modalAlgoNote">Döngü ile en verimli çözüm!</div>
+        </div>
+      </div>
+
+      <div class="science-summary" id="modalScienceSummary"></div>
+
+      <div class="modal-actions">
+        <button class="modal-btn secondary" id="modalCloseBtn">Kodları İncele</button>
+        <button class="modal-btn secondary" id="modalReportBtn">📊 Karnemi Gör</button>
+        <button class="modal-btn primary" id="modalNextBtn">Sonraki Göreve Geç ➜</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ENTRY PORTAL MODAL (ÖĞRENCİ GRUP NO + ÖĞRETMEN GİRİŞ / ÜYE OL) -->
+  <div class="modal-backdrop open" id="entryModal">
+    <div class="modal-card entry-card">
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <h2 style="margin:0; font-size:20px;">🫀 Hoş Geldiniz!</h2>
+        <span class="db-badge" id="entryDbBadge">💾 Yerel / Bulut Hazır</span>
+      </div>
+      <p style="margin:6px 0 0; font-size:13px; color:#475569;">
+        Dolaşım Sistemi Robot Simülasyonuna başlamak için <strong>Öğrenci (Grup No)</strong> veya <strong>Öğretmen</strong> girişi yapın.
+      </p>
+
+      <div class="portal-tabs">
+        <button class="portal-tab active" id="tabStudentPortal">👩‍🔬 Öğrenci Girişi</button>
+        <button class="portal-tab" id="tabTeacherPortal">👩‍🏫 Öğretmen Girişi</button>
+      </div>
+
+      <!-- Öğrenci Girişi Formu -->
+      <div id="studentPortalPane">
+        <div class="auth-msg" id="studentAuthMsg"></div>
+        <div class="form-group">
+          <label for="inpGroupNo">Grup No *</label>
+          <input type="text" id="inpGroupNo" class="form-input" placeholder="Örn: Grup 1 veya 7A-Grup 3" />
+        </div>
+        <div class="form-group">
+          <label for="inpClassName">Sınıf / Şube</label>
+          <input type="text" id="inpClassName" class="form-input" placeholder="Örn: 7-A" value="7-A" />
+        </div>
+        <div class="form-group">
+          <label for="inpStudentNames">Grup Üyeleri (İsteğe Bağlı)</label>
+          <input type="text" id="inpStudentNames" class="form-input" placeholder="Örn: Zeynep, Kerem, Elif" />
+        </div>
+        <button class="modal-btn primary" id="studentStartBtn" style="width:100%; margin-top:6px;">
+          🚀 Simülasyona Başla
+        </button>
+      </div>
+
+      <!-- Öğretmen Girişi / Üye Ol Formu -->
+      <div id="teacherPortalPane" style="display:none;">
+        <div class="sub-tabs">
+          <button class="sub-tab active" id="subTeacherLogin">🔐 Giriş Yap</button>
+          <button class="sub-tab" id="subTeacherRegister">📝 Üye Ol</button>
+        </div>
+        <div class="auth-msg" id="teacherAuthMsg"></div>
+
+        <div id="teacherRegisterFields" style="display:none;">
+          <div class="form-group">
+            <label for="inpTeacherName">Ad Soyad *</label>
+            <input type="text" id="inpTeacherName" class="form-input" placeholder="Örn: Ayşe Yılmaz" />
+          </div>
+          <div class="form-group">
+            <label for="inpTeacherSchool">Okul Adı (İsteğe Bağlı)</label>
+            <input type="text" id="inpTeacherSchool" class="form-input" placeholder="Örn: Atatürk Ortaokulu" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="inpTeacherEmail">E-posta Adresi *</label>
+          <input type="email" id="inpTeacherEmail" class="form-input" placeholder="ogretmen@okul.k12.tr" />
+        </div>
+        <div class="form-group">
+          <label for="inpTeacherPass">Şifre *</label>
+          <input type="password" id="inpTeacherPass" class="form-input" placeholder="En az 4 karakter" />
+        </div>
+        <button class="modal-btn primary" id="teacherSubmitBtn" style="width:100%; margin-top:6px;">
+          🔐 Öğretmen Paneline Giriş Yap
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEACHER DASHBOARD MODAL (ÖĞRETMEN PANELİ + XLS RAPOR) -->
+  <div class="modal-backdrop" id="teacherModal">
+    <div class="modal-card wide">
+      <div class="dash-header">
+        <div>
+          <h2 style="margin:0; font-size:20px;">👩‍🏫 Öğretmen Değerlendirme ve Rapor Paneli</h2>
+          <p style="margin:3px 0 0; font-size:12.5px; color:#475569;" id="teacherWelcomeText">Hoş geldiniz</p>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="modal-btn secondary" id="teacherLogoutBtn">🚪 Çıkış Yap</button>
+          <button class="modal-btn primary" id="teacherCloseBtn">Simülasyona Dön</button>
+        </div>
+      </div>
+
+      <div class="dash-kpi-grid">
+        <div class="kpi-card">
+          <div class="k-lbl">Aktif Grup Sayısı</div>
+          <div class="k-val" id="kpiGroups">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="k-lbl">Toplam Deneme</div>
+          <div class="k-val" id="kpiAttempts">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="k-lbl">Hatalı Deneme</div>
+          <div class="k-val" style="color:#dc2626;" id="kpiErrors">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="k-lbl">Sınıf Fen Ortalaması</div>
+          <div class="k-val" style="color:#16a34a;" id="kpiAvgScore">0</div>
+        </div>
+      </div>
+
+      <div class="dash-toolbar">
+        <button class="btn-excel" id="exportXlsBtn">📥 Excel (.xls) Raporu İndir</button>
+        <button class="modal-btn secondary" id="refreshDashBtn" style="padding:9px 14px; font-size:13px;">🔄 Verileri Yenile</button>
+        <span class="db-badge" id="dashDbBadge">💾 Yerel Veritabanı</span>
+      </div>
+
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Grup No</th>
+              <th>Sınıf &amp; Üyeler</th>
+              <th>Toplam Deneme</th>
+              <th>Hatalı Deneme</th>
+              <th>Görevler (1 / 2 / 3)</th>
+              <th>Fen Puanı</th>
+              <th>Algoritma</th>
+              <th>Yıldız</th>
+              <th>İşlem</th>
+            </tr>
+          </thead>
+          <tbody id="teacherGroupsTbody">
+            <tr><td colspan="9" style="text-align:center; color:#64748b; padding:18px;">Henüz kayıtlı grup çalışması yok.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="chart-box">
+        <h4>📈 Sınıf Geneli Grup Başarı Karşılaştırması (Fen &amp; Algoritma Puanı)</h4>
+        <div id="teacherClassChart"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GRAPHICAL STUDENT REPORT CARD MODAL (GRAFİKLİ ÖĞRENCİ KARNESİ) -->
+  <div class="modal-backdrop" id="reportCardModal">
+    <div class="modal-card wide">
+      <div class="dash-header">
+        <div>
+          <h2 style="margin:0; font-size:21px;">🎓 Dolaşım Sistemi Öğrenci / Grup Karnesi</h2>
+          <p style="margin:4px 0 0; font-size:13px; color:#475569;" id="rcHeaderMeta">Grup No: -</p>
+        </div>
+        <div class="no-print" style="display:flex; gap:8px;">
+          <button class="btn-excel" style="background:linear-gradient(135deg,#2563eb,#1d4ed8);" id="printReportBtn">🖨️ Yazdır / PDF Kaydet</button>
+          <button class="modal-btn secondary" id="closeReportCardBtn">Kapat</button>
+        </div>
+      </div>
+
+      <div class="dash-kpi-grid" id="rcKpiGrid"></div>
+
+      <div class="report-charts-grid">
+        <div class="chart-box">
+          <h4>📊 Görev Bazlı Puan Grafiği (Fen Bilgisi vs. Algoritma)</h4>
+          <div id="rcBarChart"></div>
+        </div>
+        <div class="chart-box">
+          <h4>🎯 Deneme Başarı Oranı (Doğru vs. Hatalı)</h4>
+          <div id="rcDonutChart"></div>
+        </div>
+      </div>
+
+      <h4 style="margin:12px 0 8px; font-size:14px; color:#0f172a;">🔬 7. Sınıf Fen Bilimleri &amp; Bilgi İşlemsel Düşünme Kazanımları</h4>
+      <div class="kazanim-grid" id="rcKazanimGrid"></div>
+
+      <h4 style="margin:12px 0 8px; font-size:14px; color:#0f172a;">📝 Deneme ve Hata Ayıklama Geçmişi</h4>
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Tarih / Saat</th>
+              <th>Görev</th>
+              <th>Durum</th>
+              <th>Blok</th>
+              <th>Fen / Algoritma</th>
+              <th>Geri Bildirim / Hata Detayı</th>
+            </tr>
+          </thead>
+          <tbody id="rcHistoryTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. TRACK TOPOLOGY & ANATOMICAL COORDINATES (682 x 1024 exact pixel map)
+       ========================================================================= */
+    const MAP_W = 682;
+    const MAP_H = 1024;
+
+    const NODES = {
+      SOL_KARINCIK: { x: 395, y: 622, label: 'Sol Karıncık (Başla/Bitir)', chamber: 'left_ventricle' },
+      R_TOP_LEFT:   { x: 395, y: 441, label: 'Aort Çıkış Köşesi' },
+      R_TOP_RIGHT:  { x: 629, y: 441, label: 'Aort Sağ Üst Köşe' },
+      R_BOT_RIGHT:  { x: 629, y: 887, label: 'Vücut Alt Sağ Köşe' },
+      VUCUT:        { x: 372, y: 887, label: 'Vücut Hücreleri', organ: 'body' },
+      B_BOT_LEFT:   { x: 116, y: 887, label: 'Toplardamar Sol Alt Köşe' },
+      B_TOP_LEFT:   { x: 116, y: 435, label: 'Toplardamar Sol Üst Köşe' },
+      SAG_KULAKCIK: { x: 274, y: 435, label: 'Sağ Kulakçık', chamber: 'right_atrium' },
+      SAG_KARINCIK: { x: 274, y: 622, label: 'Sağ Karıncık', chamber: 'right_ventricle' },
+      B_LUNG_BOT:   { x: 32,  y: 622, label: 'Akciğer Atardamarı Sol Alt' },
+      B_LUNG_TOP:   { x: 32,  y: 123, label: 'Akciğer Atardamarı Sol Üst' },
+      AKCIGER:      { x: 341, y: 123, label: 'Akciğerler', organ: 'lungs' },
+      R_LUNG_TOP:   { x: 558, y: 123, label: 'Akciğer Toplardamarı Sağ Üst' },
+      R_LUNG_BOT:   { x: 558, y: 622, label: 'Akciğer Toplardamarı Sağ Alt' }
+    };
+
+    // Directed blood flow edges: angle 0=Sağ, 90=Aşağı, 180=Sol, 270=Yukarı
+    const FLOW_EDGES = {
+      SOL_KARINCIK: { dir: 270, to: 'R_TOP_LEFT',   color: 'red',  vessel: 'Aort Atardamarı', reverseDir: 0 },
+      R_TOP_LEFT:   { dir: 0,   to: 'R_TOP_RIGHT',  color: 'red',  vessel: 'Aort Atardamarı', reverseDir: 90 },
+      R_TOP_RIGHT:  { dir: 90,  to: 'R_BOT_RIGHT',  color: 'red',  vessel: 'Vücut Atardamarı', reverseDir: 180 },
+      R_BOT_RIGHT:  { dir: 180, to: 'VUCUT',        color: 'red',  vessel: 'Vücut Kılcalları', reverseDir: 270 },
+      VUCUT:        { dir: 180, to: 'B_BOT_LEFT',   color: 'blue', vessel: 'Alt Ana Toplardamar', reverseDir: 0 },
+      B_BOT_LEFT:   { dir: 270, to: 'B_TOP_LEFT',   color: 'blue', vessel: 'Ana Toplardamar', reverseDir: 0 },
+      B_TOP_LEFT:   { dir: 0,   to: 'SAG_KULAKCIK', color: 'blue', vessel: 'Üst Ana Toplardamar', reverseDir: 90 },
+      SAG_KULAKCIK: { dir: 90,  to: 'SAG_KARINCIK', color: 'blue', vessel: 'Kalp Sağ Kapakçığı', reverseDir: 180 },
+      SAG_KARINCIK: { dir: 180, to: 'B_LUNG_BOT',   color: 'blue', vessel: 'Akciğer Atardamarı', reverseDir: 270 },
+      B_LUNG_BOT:   { dir: 270, to: 'B_LUNG_TOP',   color: 'blue', vessel: 'Akciğer Atardamarı', reverseDir: 0 },
+      B_LUNG_TOP:   { dir: 0,   to: 'AKCIGER',      color: 'blue', vessel: 'Akciğer Kılcalları', reverseDir: 90 },
+      AKCIGER:      { dir: 0,   to: 'R_LUNG_TOP',   color: 'red',  vessel: 'Akciğer Toplardamarı', reverseDir: 180 },
+      R_LUNG_TOP:   { dir: 90,  to: 'R_LUNG_BOT',   color: 'red',  vessel: 'Akciğer Toplardamarı', reverseDir: 180 },
+      R_LUNG_BOT:   { dir: 180, to: 'SOL_KARINCIK', color: 'red',  vessel: 'Sol Kulakçık → Sol Karıncık', reverseDir: 270 }
+    };
+
+    const MISSIONS = {
+      1: {
+        id: 1,
+        title: 'Görev 1: Büyük Kan Dolaşımı (Vücut Rotası)',
+        desc: 'Sol karıncıktan ("Başla" noktası) temiz kanla çık, kırmızı hattı takip ederek vücut hücrelerine ulaş. Madde alışverişi (O₂ bırak, CO₂ al) yapıp kirli kan (Mavi LED) ile kalbin sağ kulakçığına dön!',
+        startNode: 'SOL_KARINCIK',
+        startDir: 270,
+        startBlood: 'clean',
+        goalNode: 'SAG_KULAKCIK',
+        optimalBlocks: 11,
+        hint: 'İpucu: Kırmızı hatta köşeleri dönmek için "3 Defa Tekrarla" içine [Çizgiyi Takip Et + 90° Sağa Dön] koyabilirsin! Vücut hücrelerine ulaşınca önce Madde Alışverişi yap, sonra Kan Durumunu Kirli Kan (Mavi LED) yapıp "2 Defa Tekrarla" ile Sağ Kulakçığa dön.',
+        summary: 'Harika! Büyük Kan Dolaşımı kalbin Sol Karıncığından başlar, oksijen bakımından zengin temiz kanı tüm vücut hücrelerine taşır, hücrelerde madde alışverişi yapıldıktan sonra kirli kanı kalbin Sağ Kulakçığına getirir.',
+        example: () => [
+          mkBlock('repeat', { count: 3 }, [
+            mkBlock('follow_line'),
+            mkBlock('turn_right')
+          ]),
+          mkBlock('follow_line'),
+          mkBlock('body_exchange'),
+          mkBlock('if_color', { color: 'blue' }, [
+            mkBlock('set_dirty')
+          ]),
+          mkBlock('repeat', { count: 2 }, [
+            mkBlock('follow_line'),
+            mkBlock('turn_right')
+          ]),
+          mkBlock('follow_line')
+        ]
+      },
+      2: {
+        id: 2,
+        title: 'Görev 2: Küçük Kan Dolaşımı (Akciğer Rotası)',
+        desc: 'Kalbin sağ karıncığından kirli kanla (Mavi LED) çık, mavi hattı takip ederek akciğerlere ulaş. Akciğerlerde gaz değişimi (CO₂ bırak, O₂ al) yapıp temiz kanla (Kırmızı LED) kalbin sol tarafına dön!',
+        startNode: 'SAG_KARINCIK',
+        startDir: 180,
+        startBlood: 'dirty',
+        goalNode: 'SOL_KARINCIK',
+        optimalBlocks: 10,
+        hint: 'İpucu: Sağ karıncıktan sola doğru mavi hattı takip et. "2 Defa Tekrarla" içine [Çizgiyi Takip Et + 90° Sağa Dön] ekleyip bir kez daha Çizgiyi Takip Et dersen Akciğerlere ulaşırsın! Gaz değişimi sonrası Kırmızı LED yakıp aynı döngüyle kalbe dön.',
+        summary: 'Mükemmel! Küçük Kan Dolaşımı kalbin Sağ Karıncığından başlar, karbondioksitçe zengin kirli kanı temizlenmek üzere Akciğerlere götürür ve oksijenlenmiş temiz kanı kalbin Sol Kulakçığına geri getirir.',
+        example: () => [
+          mkBlock('repeat', { count: 2 }, [
+            mkBlock('follow_line'),
+            mkBlock('turn_right')
+          ]),
+          mkBlock('follow_line'),
+          mkBlock('lung_exchange'),
+          mkBlock('if_color', { color: 'red' }, [
+            mkBlock('set_clean')
+          ]),
+          mkBlock('repeat', { count: 2 }, [
+            mkBlock('follow_line'),
+            mkBlock('turn_right')
+          ]),
+          mkBlock('follow_line')
+        ]
+      },
+      3: {
+        id: 3,
+        title: 'Görev 3: Tam Tur (Kesintisiz Kan Dolaşımı)',
+        desc: 'Tek bir algoritmada önce Büyük Kan Dolaşımını (Vücut), ardından Sağ Kulakçıktan Sağ Karıncığa geçerek Küçük Kan Dolaşımını (Akciğerler) tamamla ve "Başla ve Bitir" noktasına geri dön!',
+        startNode: 'SOL_KARINCIK',
+        startDir: 270,
+        startBlood: 'clean',
+        goalNode: 'SOL_KARINCIK',
+        optimalBlocks: 22,
+        hint: 'İpucu: Görev 1 ile Sağ Kulakçığa ulaştıktan sonra 90° Sağa Dön → Çizgiyi Takip Et (Sağ Karıncığa in) → 90° Sağa Dön adımlarını ekle. Ardından Görev 2 algoritmasıyla Akciğerlerden geçip Başla/Bitir noktasına ulaş!',
+        summary: 'Süper Bilim İnsanı! Hem Büyük hem de Küçük Kan Dolaşımını tek bir kesintisiz döngüde hatasız kodladın. Kalp, akciğerler ve vücut hücreleri arasındaki yaşam döngüsünü başarıyla simüle ettin!',
+        example: () => [
+          mkBlock('repeat', { count: 3 }, [
+            mkBlock('follow_line'),
+            mkBlock('turn_right')
+          ]),
+          mkBlock('follow_line'),
+          mkBlock('body_exchange'),
+          mkBlock('set_dirty'),
+          mkBlock('repeat', { count: 6 }, [
+            mkBlock('follow_line'),
+            mkBlock('turn_right')
+          ]),
+          mkBlock('follow_line'),
+          mkBlock('lung_exchange'),
+          mkBlock('set_clean'),
+          mkBlock('repeat', { count: 2 }, [
+            mkBlock('follow_line'),
+            mkBlock('turn_right')
+          ]),
+          mkBlock('follow_line')
+        ]
+      }
+    };
+
+    /* =========================================================================
+       2. AUDIO SYNTHESIZER (Offline Web Audio API)
+       ========================================================================= */
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function playTone(freq, duration = 0.12, type = 'sine', vol = 0.12) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function playSnapSound() { playTone(520, 0.07, 'triangle', 0.1); }
+    function playErrorSound() {
+      playTone(220, 0.16, 'sawtooth', 0.1);
+      setTimeout(() => playTone(165, 0.22, 'sawtooth', 0.1), 130);
+    }
+    function playExchangeSound() {
+      playTone(440, 0.1, 'sine', 0.12);
+      setTimeout(() => playTone(660, 0.14, 'sine', 0.12), 90);
+      setTimeout(() => playTone(880, 0.18, 'sine', 0.12), 180);
+    }
+    function playVictorySound() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        setTimeout(() => playTone(f, 0.22, 'triangle', 0.14), i * 110);
+      });
+    }
+
+    /* =========================================================================
+       3. BLOCK MODEL & WORKSPACE DRAG-AND-DROP ENGINE
+       ========================================================================= */
+    let blockIdCounter = 1;
+    function mkBlock(type, params = {}, children = []) {
+      const defaults = {
+        repeat: { count: 3 },
+        if_color: { color: 'blue' },
+        wait: { seconds: 2 }
+      };
+      return {
+        id: 'blk_' + (blockIdCounter++),
+        type,
+        params: { ...(defaults[type] || {}), ...params },
+        children: (type === 'repeat' || type === 'if_color') ? children : null
+      };
+    }
+
+    const BLOCK_DEFS = {
+      follow_line:   { cat: 'motion',  icon: '🤖', label: 'Çizgiyi Takip Et (Kavşağa/Organa)' },
+      move_forward:  { cat: 'motion',  icon: '⬆️', label: 'İleri Git (100 birim)' },
+      turn_right:    { cat: 'motion',  icon: '↪️', label: '90° Sağa Dön' },
+      turn_left:     { cat: 'motion',  icon: '↩️', label: '90° Sola Dön' },
+      set_clean:     { cat: 'science', icon: '🔴', label: 'Kan Durumu: Temiz Kan (Kırmızı LED)' },
+      set_dirty:     { cat: 'science', icon: '🔵', label: 'Kan Durumu: Kirli Kan (Mavi LED)' },
+      lung_exchange: { cat: 'organ',   icon: '🫁', label: 'Akciğerlerde Gaz Değişimi (CO₂→O₂)' },
+      body_exchange: { cat: 'organ',   icon: '🧍', label: 'Vücut Hücrelerinde Madde Alışverişi (O₂→CO₂)' },
+      repeat:        { cat: 'control', icon: '🔁', label: 'Defa Tekrarla', isContainer: true },
+      if_color:      { cat: 'control', icon: '🔀', label: 'Eğer Çizgi Rengi', isContainer: true },
+      wait:          { cat: 'control', icon: '⏱️', label: 'Saniye Bekle' }
+    };
+
+    // Per-mission saved workspace scripts & stars
+    const missionScripts = { 1: [], 2: [], 3: [] };
+    const missionStars = { 1: 0, 2: 0, 3: 0 };
+    let currentMissionId = 1;
+    let workspaceBlocks = missionScripts[1];
+    let dragState = null;
+
+    function countBlocks(list) {
+      let total = 0;
+      for (const b of list) {
+        total += 1;
+        if (b.children) total += countBlocks(b.children);
+      }
+      return total;
+    }
+
+    function findContainerById(list, containerId) {
+      if (containerId === 'root') return list;
+      for (const b of list) {
+        if (b.id === containerId && b.children) return b.children;
+        if (b.children) {
+          const found = findContainerById(b.children, containerId);
+          if (found) return found;
+        }
+      }
+      return null;
+    }
+
+    function removeBlockById(list, blockId) {
+      for (let i = 0; i < list.length; i++) {
+        if (list[i].id === blockId) {
+          return list.splice(i, 1)[0];
+        }
+        if (list[i].children) {
+          const removed = removeBlockById(list[i].children, blockId);
+          if (removed) return removed;
+        }
+      }
+      return null;
+    }
+
+    function containsBlockId(block, targetId) {
+      if (block.id === targetId) return true;
+      if (block.children) {
+        return block.children.some(c => containsBlockId(c, targetId));
+      }
+      return false;
+    }
+
+    function renderWorkspace() {
+      const rootDz = document.getElementById('rootDropzone');
+      rootDz.innerHTML = '';
+      renderBlockList(workspaceBlocks, rootDz, 'root');
+      document.getElementById('blockCounter').textContent = countBlocks(workspaceBlocks) + ' Blok';
+    }
+
+    function renderBlockList(list, containerEl, containerId) {
+      containerEl.dataset.containerId = containerId;
+      if (list.length === 0) {
+        const hint = document.createElement('div');
+        hint.className = 'dropzone-empty-hint';
+        hint.textContent = containerId === 'root'
+          ? 'Soldaki blokları buraya sürükleyip bırakın veya tıklayarak ekleyin!'
+          : 'Döngü / Koşul içine blok sürükleyin';
+        containerEl.appendChild(hint);
+        return;
+      }
+
+      list.forEach((blk, idx) => {
+        const def = BLOCK_DEFS[blk.type];
+        const wrapper = document.createElement('div');
+        wrapper.className = 'ws-block-item';
+        wrapper.dataset.blockId = blk.id;
+
+        if (def.isContainer) {
+          const shell = document.createElement('div');
+          shell.className = 'c-block-shell';
+
+          const header = document.createElement('div');
+          header.className = 'c-block-header';
+          header.draggable = true;
+          setupWorkspaceBlockDrag(header, blk.id);
+
+          if (blk.type === 'repeat') {
+            header.innerHTML = `<span>${def.icon}</span>`;
+            const inp = document.createElement('input');
+            inp.type = 'number';
+            inp.min = 1;
+            inp.max = 20;
+            inp.value = blk.params.count;
+            inp.className = 'block-input';
+            inp.addEventListener('change', (e) => {
+              blk.params.count = Math.max(1, Math.min(20, parseInt(e.target.value, 10) || 1));
+              e.target.value = blk.params.count;
+            });
+            inp.addEventListener('mousedown', (e) => e.stopPropagation());
+            header.appendChild(inp);
+            const txt = document.createElement('span');
+            txt.textContent = 'Defa Tekrarla';
+            header.appendChild(txt);
+          } else if (blk.type === 'if_color') {
+            header.innerHTML = `<span>${def.icon}</span><span>Eğer (Çizgi Rengi ==</span>`;
+            const sel = document.createElement('select');
+            sel.className = 'block-select';
+            sel.innerHTML = `<option value="blue">Mavi</option><option value="red">Kırmızı</option>`;
+            sel.value = blk.params.color;
+            sel.addEventListener('change', (e) => { blk.params.color = e.target.value; });
+            sel.addEventListener('mousedown', (e) => e.stopPropagation());
+            header.appendChild(sel);
+            const txt = document.createElement('span');
+            txt.textContent = ') İse';
+            header.appendChild(txt);
+          }
+
+          header.appendChild(createBlockControls(list, idx, blk.id));
+          shell.appendChild(header);
+
+          const body = document.createElement('div');
+          body.className = 'c-block-body';
+          const innerDz = document.createElement('div');
+          innerDz.className = 'dropzone';
+          innerDz.dataset.containerId = blk.id;
+          setupDropzone(innerDz);
+          renderBlockList(blk.children, innerDz, blk.id);
+          body.appendChild(innerDz);
+          shell.appendChild(body);
+
+          const footer = document.createElement('div');
+          footer.className = 'c-block-footer';
+          shell.appendChild(footer);
+
+          wrapper.appendChild(shell);
+        } else {
+          const el = document.createElement('div');
+          el.className = `code-block ${def.cat}`;
+          el.draggable = true;
+          setupWorkspaceBlockDrag(el, blk.id);
+
+          if (blk.type === 'wait') {
+            el.innerHTML = `<span>${def.icon}</span>`;
+            const inp = document.createElement('input');
+            inp.type = 'number';
+            inp.min = 0.5;
+            inp.max = 10;
+            inp.step = 0.5;
+            inp.value = blk.params.seconds;
+            inp.className = 'block-input';
+            inp.addEventListener('change', (e) => {
+              blk.params.seconds = Math.max(0.5, Math.min(10, parseFloat(e.target.value) || 1));
+              e.target.value = blk.params.seconds;
+            });
+            inp.addEventListener('mousedown', (e) => e.stopPropagation());
+            el.appendChild(inp);
+            const txt = document.createElement('span');
+            txt.textContent = 'Saniye Bekle';
+            el.appendChild(txt);
+          } else {
+            el.innerHTML = `<span>${def.icon}</span><span>${def.label}</span>`;
+          }
+
+          el.appendChild(createBlockControls(list, idx, blk.id));
+          wrapper.appendChild(el);
+        }
+
+        // Allow dropping right before a specific block for reordering
+        wrapper.addEventListener('dragover', (e) => {
+          e.preventDefault();
+        });
+        wrapper.addEventListener('drop', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          handleDrop(containerId, idx);
+        });
+
+        containerEl.appendChild(wrapper);
+      });
+    }
+
+    function createBlockControls(list, idx, blockId) {
+      const box = document.createElement('div');
+      box.className = 'ws-block-controls';
+
+      const upBtn = document.createElement('button');
+      upBtn.className = 'ws-mini-act';
+      upBtn.title = 'Yukarı Taşı';
+      upBtn.textContent = '▲';
+      upBtn.onclick = (e) => {
+        e.stopPropagation();
+        if (idx > 0) {
+          [list[idx - 1], list[idx]] = [list[idx], list[idx - 1]];
+          playSnapSound();
+          renderWorkspace();
+        }
+      };
+
+      const downBtn = document.createElement('button');
+      downBtn.className = 'ws-mini-act';
+      downBtn.title = 'Aşağı Taşı';
+      downBtn.textContent = '▼';
+      downBtn.onclick = (e) => {
+        e.stopPropagation();
+        if (idx < list.length - 1) {
+          [list[idx + 1], list[idx]] = [list[idx], list[idx + 1]];
+          playSnapSound();
+          renderWorkspace();
+        }
+      };
+
+      const delBtn = document.createElement('button');
+      delBtn.className = 'ws-mini-act';
+      delBtn.title = 'Bloğu Sil';
+      delBtn.textContent = '×';
+      delBtn.onclick = (e) => {
+        e.stopPropagation();
+        removeBlockById(workspaceBlocks, blockId);
+        playSnapSound();
+        renderWorkspace();
+      };
+
+      box.appendChild(upBtn);
+      box.appendChild(downBtn);
+      box.appendChild(delBtn);
+      return box;
+    }
+
+    function setupWorkspaceBlockDrag(el, blockId) {
+      el.addEventListener('dragstart', (e) => {
+        e.stopPropagation();
+        dragState = { source: 'workspace', blockId };
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', blockId);
+      });
+    }
+
+    function setupDropzone(dz) {
+      dz.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dz.classList.add('drag-over');
+      });
+      dz.addEventListener('dragleave', (e) => {
+        e.stopPropagation();
+        dz.classList.remove('drag-over');
+      });
+      dz.addEventListener('drop', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dz.classList.remove('drag-over');
+        handleDrop(dz.dataset.containerId, null);
+      });
+    }
+
+    function handleDrop(targetContainerId, insertIndex) {
+      if (!dragState) return;
+      const targetList = findContainerById(workspaceBlocks, targetContainerId);
+      if (!targetList) return;
+
+      if (dragState.source === 'palette') {
+        const newBlk = mkBlock(dragState.type);
+        if (insertIndex === null) targetList.push(newBlk);
+        else targetList.splice(insertIndex, 0, newBlk);
+        playSnapSound();
+      } else if (dragState.source === 'workspace') {
+        // Prevent dropping a container inside itself
+        const moving = findBlockById(workspaceBlocks, dragState.blockId);
+        if (!moving) return;
+        if (targetContainerId !== 'root' && containsBlockId(moving, targetContainerId)) return;
+
+        removeBlockById(workspaceBlocks, dragState.blockId);
+        const refreshedTarget = findContainerById(workspaceBlocks, targetContainerId);
+        if (insertIndex === null || insertIndex > refreshedTarget.length) {
+          refreshedTarget.push(moving);
+        } else {
+          refreshedTarget.splice(insertIndex, 0, moving);
+        }
+        playSnapSound();
+      }
+      dragState = null;
+      renderWorkspace();
+    }
+
+    function findBlockById(list, id) {
+      for (const b of list) {
+        if (b.id === id) return b;
+        if (b.children) {
+          const found = findBlockById(b.children, id);
+          if (found) return found;
+        }
+      }
+      return null;
+    }
+
+    // Bind palette drag & tap-to-add
+    document.querySelectorAll('#paletteScroll .code-block').forEach(el => {
+      el.addEventListener('dragstart', (e) => {
+        dragState = { source: 'palette', type: el.dataset.type };
+        e.dataTransfer.effectAllowed = 'copy';
+        e.dataTransfer.setData('text/plain', el.dataset.type);
+      });
+      // Tap/click to quickly append block (great for smartboards & touchscreens)
+      el.addEventListener('click', () => {
+        if (sim.running) return;
+        workspaceBlocks.push(mkBlock(el.dataset.type));
+        playSnapSound();
+        renderWorkspace();
+        const wsArea = document.getElementById('workspaceArea');
+        wsArea.scrollTop = wsArea.scrollHeight;
+      });
+    });
+
+    setupDropzone(document.getElementById('rootDropzone'));
+
+    /* =========================================================================
+       4. SIMULATION ENGINE & PEDAGOGICAL VALIDATION
+       ========================================================================= */
+    const sim = {
+      running: false,
+      aborted: false,
+      speed: 1,
+      node: 'SOL_KARINCIK',
+      x: 395,
+      y: 622,
+      dir: 270, // 0=Right, 90=Down, 180=Left, 270=Up
+      visualAngle: -90,
+      blood: 'clean', // 'clean' | 'dirty'
+      bodyExchanged: false,
+      lungsExchanged: false,
+      visitedBody: false,
+      visitedLungs: false,
+      errorCountInMission: 0,
+      trailSegments: []
+    };
+
+    function normAngle(deg) {
+      return ((deg % 360) + 360) % 360;
+    }
+
+    function getDirText(deg) {
+      const d = normAngle(deg);
+      if (d === 0) return '➡️ Sağ';
+      if (d === 90) return '⬇️ Aşağı';
+      if (d === 180) return '⬅️ Sol';
+      return '⬆️ Yukarı';
+    }
+
+    function getCurrentSensorColor() {
+      const edge = FLOW_EDGES[sim.node];
+      if (!edge) return 'red';
+      return edge.color;
+    }
+
+    function updateRobotDOM() {
+      const sprite = document.getElementById('robotSprite');
+      sprite.style.left = (sim.x / MAP_W * 100) + '%';
+      sprite.style.top = (sim.y / MAP_H * 100) + '%';
+      sprite.style.transform = `translate(-50%, -50%) rotate(${sim.visualAngle}deg)`;
+
+      const led = document.getElementById('robotLed');
+      led.className = 'robot-led ' + (sim.blood === 'clean' ? 'clean' : sim.blood === 'dirty' ? 'dirty' : 'none');
+
+      // Telemetry HUD
+      document.getElementById('hudPos').textContent = sim.node ? NODES[sim.node].label : 'Damar Hattı';
+      const hudBlood = document.getElementById('hudBlood');
+      hudBlood.textContent = sim.blood === 'clean' ? 'Temiz Kan (O₂)' : 'Kirli Kan (CO₂)';
+      hudBlood.className = 'tele-value ' + sim.blood;
+
+      const sColor = getCurrentSensorColor();
+      const hudSensor = document.getElementById('hudSensor');
+      hudSensor.textContent = sColor === 'red' ? 'Kırmızı Hat' : 'Mavi Hat';
+      hudSensor.className = 'tele-value ' + (sColor === 'red' ? 'clean' : 'dirty');
+
+      document.getElementById('hudDir').textContent = getDirText(sim.dir);
+    }
+
+    function renderTrail() {
+      const svg = document.getElementById('trailSvg');
+      svg.innerHTML = '';
+      for (const seg of sim.trailSegments) {
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', seg.x1);
+        line.setAttribute('y1', seg.y1);
+        line.setAttribute('x2', seg.x2);
+        line.setAttribute('y2', seg.y2);
+        line.setAttribute('stroke', seg.color === 'red' ? '#ff3b3b' : '#3b82f6');
+        line.setAttribute('stroke-width', '10');
+        line.setAttribute('stroke-linecap', 'round');
+        line.setAttribute('stroke-opacity', '0.55');
+        svg.appendChild(line);
+      }
+    }
+
+    function spawnGasFX(x, y, mode) {
+      const fx = document.getElementById('fxLayer');
+      const px = (x / MAP_W * 100);
+      const py = (y / MAP_H * 100);
+
+      const items = mode === 'lungs'
+        ? [
+            { text: 'CO₂ ↑ Dışarı', cls: 'co2', dx: '-35px', dy: '-55px', delay: 0 },
+            { text: 'CO₂ ↑', cls: 'co2', dx: '28px', dy: '-60px', delay: 140 },
+            { text: 'O₂ ↓ Kana', cls: 'o2', dx: '-25px', dy: '45px', delay: 240 },
+            { text: 'O₂ ↓ Temiz Kan!', cls: 'o2', dx: '35px', dy: '40px', delay: 360 }
+          ]
+        : [
+            { text: 'O₂ ↓ Hücrelere', cls: 'o2', dx: '-42px', dy: '40px', delay: 0 },
+            { text: 'O₂ ↓', cls: 'o2', dx: '38px', dy: '45px', delay: 140 },
+            { text: 'CO₂ ↑ Kana', cls: 'co2', dx: '-35px', dy: '-50px', delay: 240 },
+            { text: 'CO₂ ↑ Kirli Kan!', cls: 'co2', dx: '32px', dy: '-55px', delay: 360 }
+          ];
+
+      items.forEach(item => {
+        setTimeout(() => {
+          const el = document.createElement('div');
+          el.className = 'gas-bubble ' + item.cls;
+          el.textContent = item.text;
+          el.style.left = px + '%';
+          el.style.top = py + '%';
+          el.style.setProperty('--dx', item.dx);
+          el.style.setProperty('--dy', item.dy);
+          fx.appendChild(el);
+          setTimeout(() => el.remove(), 1450);
+        }, item.delay);
+      });
+    }
+
+    function showToast(msg, type = 'error') {
+      const toast = document.getElementById('stageToast');
+      const icon = document.getElementById('toastIcon');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.className = `stage-toast show ${type}`;
+      icon.textContent = type === 'error' ? '🚨' : type === 'success' ? '✅' : '💡';
+    }
+
+    function hideToast() {
+      document.getElementById('stageToast').classList.remove('show');
+    }
+
+    function resetSimulation(keepErrorCount = false) {
+      sim.running = false;
+      sim.aborted = true;
+      const m = MISSIONS[currentMissionId];
+      sim.node = m.startNode;
+      sim.x = NODES[m.startNode].x;
+      sim.y = NODES[m.startNode].y;
+      sim.dir = m.startDir;
+      sim.visualAngle = m.startDir === 270 ? -90 : m.startDir;
+      sim.blood = m.startBlood;
+      sim.bodyExchanged = false;
+      sim.lungsExchanged = false;
+      sim.visitedBody = false;
+      sim.visitedLungs = false;
+      sim.trailSegments = [];
+      if (!keepErrorCount) sim.errorCountInMission = 0;
+
+      // Position goal beacon
+      const goal = NODES[m.goalNode];
+      const beacon = document.getElementById('targetBeacon');
+      beacon.style.left = (goal.x / MAP_W * 100) + '%';
+      beacon.style.top = (goal.y / MAP_H * 100) + '%';
+
+      clearExecutingHighlight();
+      renderTrail();
+      updateRobotDOM();
+      hideToast();
+      updateControlButtons();
+    }
+
+    function updateControlButtons() {
+      document.getElementById('runBtn').disabled = sim.running;
+      document.getElementById('stopBtn').disabled = !sim.running;
+    }
+
+    function clearExecutingHighlight() {
+      document.querySelectorAll('.ws-block-item.executing').forEach(el => el.classList.remove('executing'));
+    }
+
+    function highlightBlock(blockId) {
+      clearExecutingHighlight();
+      const el = document.querySelector(`.ws-block-item[data-block-id="${blockId}"]`);
+      if (el) {
+        el.classList.add('executing');
+        el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms / sim.speed));
+    }
+
+    function animateMove(targetX, targetY, color) {
+      return new Promise(resolve => {
+        const startX = sim.x;
+        const startY = sim.y;
+        const dist = Math.hypot(targetX - startX, targetY - startY);
+        const duration = Math.max(220, (dist * 3.1) / sim.speed);
+        const startTime = performance.now();
+
+        const seg = { x1: startX, y1: startY, x2: startX, y2: startY, color };
+        sim.trailSegments.push(seg);
+
+        function step(now) {
+          if (sim.aborted) { resolve(); return; }
+          const t = Math.min(1, (now - startTime) / duration);
+          // Smooth ease-in-out
+          const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+          sim.x = startX + (targetX - startX) * ease;
+          sim.y = startY + (targetY - startY) * ease;
+          seg.x2 = sim.x;
+          seg.y2 = sim.y;
+          updateRobotDOM();
+          renderTrail();
+
+          if (t < 1) requestAnimationFrame(step);
+          else resolve();
+        }
+        requestAnimationFrame(step);
+      });
+    }
+
+    function animateTurn(deltaDeg) {
+      return new Promise(resolve => {
+        const startAngle = sim.visualAngle;
+        const endAngle = startAngle + deltaDeg;
+        const duration = 260 / sim.speed;
+        const startTime = performance.now();
+
+        function step(now) {
+          if (sim.aborted) { resolve(); return; }
+          const t = Math.min(1, (now - startTime) / duration);
+          sim.visualAngle = startAngle + (endAngle - startAngle) * t;
+          updateRobotDOM();
+          if (t < 1) requestAnimationFrame(step);
+          else {
+            sim.dir = normAngle(sim.dir + deltaDeg);
+            updateRobotDOM();
+            resolve();
+          }
+        }
+        requestAnimationFrame(step);
+      });
+    }
+
+    function failScience(message) {
+      sim.errorCountInMission += 1;
+      sim.aborted = true;
+      sim.running = false;
+      playErrorSound();
+      showToast(message, 'error');
+      updateControlButtons();
+      recordCurrentAttempt({ isSuccess: false, errorMessage: message });
+      throw new Error('SIM_STOPPED');
+    }
+
+    async function executeBlockList(list) {
+      for (const blk of list) {
+        if (sim.aborted) return;
+        highlightBlock(blk.id);
+        await executeSingleBlock(blk);
+        if (sim.aborted) return;
+        if (checkMissionGoal()) return;
+      }
+    }
+
+    async function executeSingleBlock(blk) {
+      const d = normAngle(sim.dir);
+
+      if (blk.type === 'turn_right') {
+        await animateTurn(90);
+        await sleep(80);
+      } else if (blk.type === 'turn_left') {
+        await animateTurn(-90);
+        await sleep(80);
+      } else if (blk.type === 'wait') {
+        await sleep((blk.params.seconds || 2) * 1000);
+      } else if (blk.type === 'set_clean') {
+        // Pedagogical check: cannot set clean blood before lungs in small circulation / on blue side
+        if (sim.node === 'SAG_KARINCIK' || sim.node === 'SAG_KULAKCIK' || sim.node === 'B_LUNG_BOT' || sim.node === 'B_LUNG_TOP') {
+          failScience('Hata! Kalbin sağ tarafından çıkan kan kirli kandır ve temizlenmek için önce akciğerlere gitmelidir. Akciğerlerde gaz değişimi yapmadan kan temizlenemez!');
+        }
+        if (sim.node === 'VUCUT' && sim.bodyExchanged) {
+          failScience('Hata! Vücut hücrelerine oksijen verdikten sonra kan artık kirli kandır (CO₂ bakımından zengin). Mavi LED yakmalısın!');
+        }
+        if (sim.node === 'AKCIGER' && !sim.lungsExchanged) {
+          failScience('Hata! Önce "Akciğerlerde Gaz Değişimi Yap (CO₂ Bırak, O₂ Al)" bloğunu çalıştırmalısın, ardından Kırmızı LED yakabilirsin!');
+        }
+        sim.blood = 'clean';
+        updateRobotDOM();
+        playSnapSound();
+        await sleep(260);
+      } else if (blk.type === 'set_dirty') {
+        if (sim.node === 'SOL_KARINCIK' || sim.node === 'R_TOP_LEFT' || sim.node === 'R_TOP_RIGHT' || sim.node === 'R_BOT_RIGHT') {
+          failScience('Hata! Kalbin sol karıncığından vücuda pompalanan kan oksijen bakımından zengin TEMİZ KANDIR (Kırmızı LED)!');
+        }
+        if (sim.node === 'AKCIGER' && sim.lungsExchanged) {
+          failScience('Hata! Akciğerlerde gaz değişimi yapıldıktan sonra kan temizlenmiştir (O₂ bakımından zengin). Kırmızı LED yakmalısın!');
+        }
+        if (sim.node === 'VUCUT' && !sim.bodyExchanged) {
+          failScience('Hata! Önce "Vücut Hücrelerinde Madde Alışverişi Yap (O₂ Bırak, CO₂ Al)" bloğunu çalıştırmalısın, sonra Mavi LED yakabilirsin!');
+        }
+        sim.blood = 'dirty';
+        updateRobotDOM();
+        playSnapSound();
+        await sleep(260);
+      } else if (blk.type === 'lung_exchange') {
+        if (sim.node !== 'AKCIGER') {
+          failScience('Hata! Gaz değişimi (CO₂ bırakıp O₂ alma) sadece AKCİĞERLERDE gerçekleşir. Önce robotu üstteki akciğerlere ulaştırmalısın!');
+        }
+        sim.lungsExchanged = true;
+        sim.visitedLungs = true;
+        playExchangeSound();
+        spawnGasFX(NODES.AKCIGER.x, NODES.AKCIGER.y, 'lungs');
+        showToast('🫁 Akciğerlerde gaz değişimi yapıldı: CO₂ dışarı verildi, O₂ kana alındı!', 'info');
+        await sleep(1100);
+      } else if (blk.type === 'body_exchange') {
+        if (sim.node !== 'VUCUT') {
+          failScience('Hata! Vücut hücreleriyle madde alışverişi sadece alt kısımdaki VÜCUT ORGANLARI (insan figürü) noktasında gerçekleşir!');
+        }
+        sim.bodyExchanged = true;
+        sim.visitedBody = true;
+        playExchangeSound();
+        spawnGasFX(NODES.VUCUT.x, NODES.VUCUT.y, 'body');
+        showToast('🧍 Vücut hücrelerinde madde alışverişi yapıldı: O₂ hücrelere verildi, CO₂ kana alındı!', 'info');
+        await sleep(1100);
+      } else if (blk.type === 'follow_line' || blk.type === 'move_forward') {
+        await handleMovement(blk.type === 'move_forward');
+      } else if (blk.type === 'repeat') {
+        const times = Math.max(1, parseInt(blk.params.count, 10) || 1);
+        for (let i = 0; i < times; i++) {
+          if (sim.aborted) return;
+          await executeBlockList(blk.children || []);
+          if (sim.aborted) return;
+        }
+      } else if (blk.type === 'if_color') {
+        const sensorColor = getCurrentSensorColor();
+        if (sensorColor === blk.params.color) {
+          await executeBlockList(blk.children || []);
+        }
+      }
+    }
+
+    async function handleMovement(isStep100) {
+      const curNode = sim.node;
+      const edge = FLOW_EDGES[curNode];
+      const d = normAngle(sim.dir);
+
+      // Check organ exchange requirement before leaving VUCUT or AKCIGER
+      if (curNode === 'VUCUT' && !sim.bodyExchanged && d === edge.dir) {
+        failScience('Hata! Vücut hücrelerine ulaştın ama "Madde Alışverişi Yap (O₂ Bırak, CO₂ Al)" bloğunu kullanmadan ayrıldın. Hücreler oksijensiz kaldı!');
+      }
+      if (curNode === 'AKCIGER' && !sim.lungsExchanged && d === edge.dir) {
+        failScience('Hata! Akciğerlere ulaştın ama "Gaz Değişimi Yap (CO₂ Bırak, O₂ Al)" bloğunu kullanmadan ayrıldın. Kan temizlenmeden kalbe dönemez!');
+      }
+
+      // Check direction validity
+      if (d === edge.reverseDir) {
+        failScience('Hata! Kan damarlarda ve kalp kapakçıklarında tek yönde akar. Ters yöne gitmeye çalıştın, robotun yönünü kontrol et!');
+      }
+      if (d !== edge.dir) {
+        failScience(`Hata! "${NODES[curNode].label}" noktasında bu yönde bir damar yolu yok. Robotu doğru yöne çevirmek için 90° Sağa veya Sola dönmelisin.`);
+      }
+
+      // Check LED / Blood state matches vessel color!
+      if (edge.color === 'red' && sim.blood !== 'clean') {
+        failScience(`Hata! "${edge.vessel}" kırmızı hattında oksijen bakımından zengin TEMİZ KAN akar. Robotun LED'ini "Temiz Kan (Kırmızı LED)" yapmalısın!`);
+      }
+      if (edge.color === 'blue' && sim.blood !== 'dirty') {
+        failScience(`Hata! "${edge.vessel}" mavi hattında karbondioksit bakımından zengin KİRLİ KAN akar. Robotun LED'ini "Kirli Kan (Mavi LED)" yapmalısın!`);
+      }
+
+      const target = NODES[edge.to];
+      if (isStep100) {
+        // Move up to 120px along the segment; if within 135px of target node, snap cleanly to target node
+        const dx = target.x - sim.x;
+        const dy = target.y - sim.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist <= 135) {
+          await animateMove(target.x, target.y, edge.color);
+          sim.node = edge.to;
+        } else {
+          const ratio = 115 / dist;
+          await animateMove(sim.x + dx * ratio, sim.y + dy * ratio, edge.color);
+        }
+      } else {
+        await animateMove(target.x, target.y, edge.color);
+        sim.node = edge.to;
+      }
+
+      updateRobotDOM();
+      await sleep(90);
+    }
+
+    function checkMissionGoal() {
+      const m = MISSIONS[currentMissionId];
+      let done = false;
+
+      if (m.id === 1) {
+        done = sim.node === 'SAG_KULAKCIK' && sim.bodyExchanged && sim.blood === 'dirty';
+      } else if (m.id === 2) {
+        done = sim.node === 'SOL_KARINCIK' && sim.lungsExchanged && sim.blood === 'clean';
+      } else if (m.id === 3) {
+        done = sim.node === 'SOL_KARINCIK' && sim.bodyExchanged && sim.lungsExchanged && sim.blood === 'clean';
+      }
+
+      if (done) {
+        sim.running = false;
+        sim.aborted = true;
+        clearExecutingHighlight();
+        updateControlButtons();
+        playVictorySound();
+        showVictoryModal();
+        return true;
+      }
+      return false;
+    }
+
+    function showVictoryModal() {
+      const m = MISSIONS[currentMissionId];
+      const usedBlocks = countBlocks(workspaceBlocks);
+
+      // Science Score (100 - 15 per prior error, min 60)
+      const scienceScore = Math.max(60, 100 - sim.errorCountInMission * 15);
+      // Algorithm Efficiency Score based on block count vs optimal
+      let algoScore = 100;
+      let algoNote = `${usedBlocks} blok — Döngülerle harika verimlilik!`;
+      if (usedBlocks <= m.optimalBlocks + 2) {
+        algoScore = 100;
+      } else if (usedBlocks <= m.optimalBlocks + 6) {
+        algoScore = 85;
+        algoNote = `${usedBlocks} blok — Çok iyi! Döngü bloğu ile daha da kısaltabilirsin.`;
+      } else {
+        algoScore = 70;
+        algoNote = `${usedBlocks} blok — Çalışıyor! "Defa Tekrarla" bloğu ile kodunu kısaltmayı dene.`;
+      }
+
+      const avg = (scienceScore + algoScore) / 2;
+      const stars = avg >= 90 ? 3 : avg >= 75 ? 2 : 1;
+      if (stars > missionStars[currentMissionId]) {
+        missionStars[currentMissionId] = stars;
+        document.getElementById(`tabStar${currentMissionId}`).textContent = '★'.repeat(stars);
+      }
+
+      document.getElementById('modalStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+      document.getElementById('modalTitle').textContent = `Tebrikler! ${m.title.split(':')[0]} Tamamlandı!`;
+      document.getElementById('modalSubtitle').textContent =
+        stars === 3 ? 'Hem fen bilgisinde hem algoritmik düşünmede kusursuz bir performans!' : 'Görevi başarıyla tamamladın! Daha az blok veya sıfır hata ile 3 yıldızı hedefleyebilirsin.';
+
+      document.getElementById('modalScienceScore').textContent = `${scienceScore} / 100`;
+      document.getElementById('modalScienceNote').textContent =
+        sim.errorCountInMission === 0 ? 'İlk denemede hatasız dolaşım!' : `${sim.errorCountInMission} hata ayıklandı (debugging).`;
+
+      document.getElementById('modalAlgoScore').textContent = `${algoScore} / 100`;
+      document.getElementById('modalAlgoNote').textContent = algoNote;
+      document.getElementById('modalScienceSummary').textContent = '🔬 Fen Özeti: ' + m.summary;
+
+      const nextBtn = document.getElementById('modalNextBtn');
+      if (currentMissionId < 3) {
+        nextBtn.style.display = 'inline-block';
+        nextBtn.textContent = `Görev ${currentMissionId + 1}'e Geç ➜`;
+      } else {
+        nextBtn.style.display = 'none';
+      }
+
+      document.getElementById('victoryModal').classList.add('open');
+      recordCurrentAttempt({
+        isSuccess: true,
+        errorMessage: '',
+        scienceScore,
+        algoScore,
+        stars
+      });
+    }
+
+    async function runSimulation() {
+      if (sim.running) return;
+      if (workspaceBlocks.length === 0) {
+        showToast('Çalışma alanı boş! Soldaki blok paletinden blok ekleyerek algoritmanı oluştur.', 'info');
+        return;
+      }
+
+      resetSimulation(true);
+      sim.running = true;
+      sim.aborted = false;
+      updateControlButtons();
+
+      try {
+        await executeBlockList(workspaceBlocks);
+        if (!sim.aborted) {
+          // Script ended without reaching goal
+          sim.running = false;
+          clearExecutingHighlight();
+          updateControlButtons();
+          const msg = 'Algoritma sona erdi ancak robot henüz hedef noktaya ulaşmadı. Eksik adımları ekleyip tekrar dene!';
+          showToast(msg, 'info');
+          recordCurrentAttempt({ isSuccess: false, errorMessage: msg });
+        }
+      } catch (err) {
+        if (err.message !== 'SIM_STOPPED') console.error(err);
+      }
+    }
+
+    /* =========================================================================
+       5. UI EVENT BINDINGS
+       ========================================================================= */
+    function switchMission(missionId) {
+      if (sim.running) resetSimulation();
+      currentMissionId = missionId;
+      workspaceBlocks = missionScripts[missionId];
+
+      const m = MISSIONS[missionId];
+      document.getElementById('missionTitle').textContent = m.title;
+      document.getElementById('missionDesc').textContent = m.desc;
+
+      document.querySelectorAll('.mission-tab').forEach(btn => {
+        btn.classList.toggle('active', parseInt(btn.dataset.mission, 10) === missionId);
+      });
+
+      resetSimulation(false);
+      renderWorkspace();
+    }
+
+    document.querySelectorAll('.mission-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchMission(parseInt(btn.dataset.mission, 10)));
+    });
+
+    document.getElementById('runBtn').addEventListener('click', runSimulation);
+
+    document.getElementById('stopBtn').addEventListener('click', () => {
+      sim.aborted = true;
+      sim.running = false;
+      clearExecutingHighlight();
+      updateControlButtons();
+      showToast('Simülasyon durduruldu.', 'info');
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => resetSimulation(true));
+
+    document.getElementById('clearWsBtn').addEventListener('click', () => {
+      if (sim.running) resetSimulation();
+      workspaceBlocks.length = 0;
+      playSnapSound();
+      renderWorkspace();
+    });
+
+    document.getElementById('hintBtn').addEventListener('click', () => {
+      showToast(MISSIONS[currentMissionId].hint, 'info');
+    });
+
+    document.getElementById('loadExampleBtn').addEventListener('click', () => {
+      if (sim.running) resetSimulation();
+      missionScripts[currentMissionId] = MISSIONS[currentMissionId].example();
+      workspaceBlocks = missionScripts[currentMissionId];
+      playSnapSound();
+      renderWorkspace();
+      showToast('Örnek çözüm çalışma alanına yüklendi! "🚩 Çalıştır" butonuna basarak izleyebilirsin.', 'success');
+    });
+
+    document.getElementById('toastCloseBtn').addEventListener('click', hideToast);
+
+    document.querySelectorAll('.speed-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        sim.speed = parseInt(btn.dataset.speed, 10);
+        document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+
+    document.getElementById('toggleLabelsBtn').addEventListener('click', (e) => {
+      const labels = document.getElementById('mapLabels');
+      const hidden = labels.classList.toggle('hidden');
+      e.currentTarget.textContent = hidden ? '🏷️ Etiketler: Kapalı' : '🏷️ Etiketler: Açık';
+    });
+
+    document.getElementById('toggleSoundBtn').addEventListener('click', (e) => {
+      soundEnabled = !soundEnabled;
+      e.currentTarget.textContent = soundEnabled ? '🔊 Ses: Açık' : '🔇 Ses: Kapalı';
+    });
+
+    document.getElementById('modalCloseBtn').addEventListener('click', () => {
+      document.getElementById('victoryModal').classList.remove('open');
+    });
+
+    document.getElementById('modalNextBtn').addEventListener('click', () => {
+      document.getElementById('victoryModal').classList.remove('open');
+      if (currentMissionId < 3) switchMission(currentMissionId + 1);
+    });
+
+    // Initialize app on Mission 1
+    switchMission(1);
+
+    /* =========================================================================
+       6. DATASTORE (VERCEL POSTGRES API + LOCALSTORAGE FALLBACK),
+          AUTH, TEACHER DASHBOARD, EXCEL (.XLS) EXPORT & REPORT CARD CHARTS
+       ========================================================================= */
+    const LS_KEYS = {
+      teachers: 'dolasim_teachers_v1',
+      groups: 'dolasim_groups_v1',
+      attempts: 'dolasim_attempts_v1',
+      activeGroup: 'dolasim_active_group_v1',
+      activeTeacher: 'dolasim_active_teacher_v1'
+    };
+
+    const appSession = {
+      group: null,   // { groupNo, className, studentNames }
+      teacher: null, // { full_name, email, school_name }
+      dbMode: 'local', // 'vercel-postgres' | 'local'
+      teacherAuthMode: 'login' // 'login' | 'register'
+    };
+
+    function lsGet(key, fallback) {
+      try { return JSON.parse(localStorage.getItem(key) || 'null') ?? fallback; } catch { return fallback; }
+    }
+    function lsSet(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+    }
+
+    function hasBlockType(list, type) {
+      for (const b of list) {
+        if (b.type === type) return true;
+        if (b.children && hasBlockType(b.children, type)) return true;
+      }
+      return false;
+    }
+
+    function updateDbBadges() {
+      const text = appSession.dbMode === 'vercel-postgres' ? '☁️ Vercel Postgres Bağlı' : '💾 Yerel Veritabanı (Tarayıcı)';
+      const b1 = document.getElementById('entryDbBadge');
+      const b2 = document.getElementById('dashDbBadge');
+      if (b1) b1.textContent = text;
+      if (b2) b2.textContent = text;
+    }
+
+    const DataStore = {
+      async registerGroup(groupObj) {
+        // Save locally first
+        const groups = lsGet(LS_KEYS.groups, []);
+        const now = new Date().toISOString();
+        const idx = groups.findIndex(g => g.group_no.toLowerCase() === groupObj.groupNo.toLowerCase());
+        if (idx >= 0) {
+          groups[idx].student_names = groupObj.studentNames || groups[idx].student_names;
+          groups[idx].class_name = groupObj.className || groups[idx].class_name;
+          groups[idx].last_active_at = now;
+        } else {
+          groups.push({
+            group_no: groupObj.groupNo,
+            student_names: groupObj.studentNames || '',
+            class_name: groupObj.className || '7. Sınıf',
+            created_at: now,
+            last_active_at: now
+          });
+        }
+        lsSet(LS_KEYS.groups, groups);
+
+        // Try cloud API
+        try {
+          const res = await fetch('/api/attempts', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(groupObj)
+          });
+          if (res.ok) {
+            appSession.dbMode = 'vercel-postgres';
+            updateDbBadges();
+          }
+        } catch {}
+      },
+
+      async recordAttempt(payload) {
+        const now = new Date().toISOString();
+        const entry = {
+          id: 'att_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          group_no: payload.groupNo,
+          mission_id: payload.missionId,
+          is_success: Boolean(payload.isSuccess),
+          error_message: payload.errorMessage || '',
+          blocks_used: payload.blocksUsed || 0,
+          used_loop: Boolean(payload.usedLoop),
+          used_condition: Boolean(payload.usedCondition),
+          science_score: payload.scienceScore || 0,
+          algo_score: payload.algoScore || 0,
+          stars: payload.stars || 0,
+          created_at: now
+        };
+
+        const attempts = lsGet(LS_KEYS.attempts, []);
+        attempts.unshift(entry);
+        lsSet(LS_KEYS.attempts, attempts);
+
+        const groups = lsGet(LS_KEYS.groups, []);
+        const gIdx = groups.findIndex(g => g.group_no === payload.groupNo);
+        if (gIdx >= 0) {
+          groups[gIdx].last_active_at = now;
+          lsSet(LS_KEYS.groups, groups);
+        }
+
+        try {
+          const res = await fetch('/api/attempts', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (res.ok) {
+            appSession.dbMode = 'vercel-postgres';
+            updateDbBadges();
+          }
+        } catch {}
+      },
+
+      async teacherAuth(action, data) {
+        // Try cloud API first
+        try {
+          const res = await fetch('/api/auth', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action, ...data })
+          });
+          const json = await res.json();
+          if (res.ok && json.ok) {
+            appSession.dbMode = 'vercel-postgres';
+            updateDbBadges();
+            return { ok: true, teacher: json.teacher };
+          }
+          if (res.status !== 503 && res.status !== 404) {
+            return { ok: false, error: json.error || 'Giriş başarısız.' };
+          }
+        } catch {}
+
+        // LocalStorage fallback
+        appSession.dbMode = 'local';
+        updateDbBadges();
+        const teachers = lsGet(LS_KEYS.teachers, []);
+        const email = data.email.trim().toLowerCase();
+
+        if (action === 'register') {
+          if (teachers.some(t => t.email === email)) {
+            return { ok: false, error: 'Bu e-posta adresi zaten kayıtlı.' };
+          }
+          const t = {
+            id: Date.now(),
+            full_name: data.fullName || 'Öğretmen',
+            email,
+            school_name: data.schoolName || '',
+            password: btoa(unescape(encodeURIComponent(data.password)))
+          };
+          teachers.push(t);
+          lsSet(LS_KEYS.teachers, teachers);
+          return { ok: true, teacher: { id: t.id, full_name: t.full_name, email: t.email, school_name: t.school_name } };
+        } else {
+          const encoded = btoa(unescape(encodeURIComponent(data.password)));
+          const found = teachers.find(t => t.email === email && t.password === encoded);
+          if (!found) {
+            return { ok: false, error: 'E-posta veya şifre hatalı. Henüz hesabınız yoksa "Üye Ol" sekmesinden kayıt olabilirsiniz.' };
+          }
+          return { ok: true, teacher: { id: found.id, full_name: found.full_name, email: found.email, school_name: found.school_name } };
+        }
+      },
+
+      async fetchAllData() {
+        try {
+          const res = await fetch('/api/report');
+          if (res.ok) {
+            const json = await res.json();
+            if (json.ok) {
+              appSession.dbMode = 'vercel-postgres';
+              updateDbBadges();
+              return { groups: json.groups || [], attempts: json.attempts || [] };
+            }
+          }
+        } catch {}
+        appSession.dbMode = 'local';
+        updateDbBadges();
+        return {
+          groups: lsGet(LS_KEYS.groups, []),
+          attempts: lsGet(LS_KEYS.attempts, [])
+        };
+      },
+
+      async deleteGroup(groupNo) {
+        const groups = lsGet(LS_KEYS.groups, []).filter(g => g.group_no !== groupNo);
+        const attempts = lsGet(LS_KEYS.attempts, []).filter(a => a.group_no !== groupNo);
+        lsSet(LS_KEYS.groups, groups);
+        lsSet(LS_KEYS.attempts, attempts);
+        try {
+          await fetch('/api/report?groupNo=' + encodeURIComponent(groupNo), { method: 'DELETE' });
+        } catch {}
+      }
+    };
+
+    function recordCurrentAttempt({ isSuccess, errorMessage = '', scienceScore = 0, algoScore = 0, stars = 0 }) {
+      const grp = appSession.group || { groupNo: 'Misafir Grup', className: '7. Sınıf', studentNames: '' };
+      DataStore.recordAttempt({
+        groupNo: grp.groupNo,
+        className: grp.className,
+        studentNames: grp.studentNames,
+        missionId: currentMissionId,
+        isSuccess,
+        errorMessage,
+        blocksUsed: countBlocks(workspaceBlocks),
+        usedLoop: hasBlockType(workspaceBlocks, 'repeat'),
+        usedCondition: hasBlockType(workspaceBlocks, 'if_color'),
+        scienceScore,
+        algoScore,
+        stars
+      });
+    }
+
+    function aggregateGroups(groups, attempts) {
+      const map = new Map();
+      for (const g of groups) {
+        map.set(g.group_no, {
+          group_no: g.group_no,
+          class_name: g.class_name || '7. Sınıf',
+          student_names: g.student_names || '-',
+          last_active_at: g.last_active_at || g.created_at || new Date().toISOString(),
+          attempts: []
+        });
+      }
+      for (const a of attempts) {
+        if (!map.has(a.group_no)) {
+          map.set(a.group_no, {
+            group_no: a.group_no,
+            class_name: '7. Sınıf',
+            student_names: '-',
+            last_active_at: a.created_at || new Date().toISOString(),
+            attempts: []
+          });
+        }
+        map.get(a.group_no).attempts.push(a);
+      }
+
+      return Array.from(map.values()).map(g => {
+        const total = g.attempts.length;
+        const errors = g.attempts.filter(a => !a.is_success).length;
+        const successes = g.attempts.filter(a => a.is_success);
+
+        const missionBest = { 1: null, 2: null, 3: null };
+        for (const a of successes) {
+          const m = a.mission_id;
+          if (!missionBest[m] || a.stars > missionBest[m].stars || (a.stars === missionBest[m].stars && a.science_score > missionBest[m].science_score)) {
+            missionBest[m] = a;
+          }
+        }
+
+        const completedList = [1, 2, 3].map(m => missionBest[m]).filter(Boolean);
+        const avgScience = completedList.length
+          ? Math.round(completedList.reduce((s, a) => s + Number(a.science_score || 0), 0) / completedList.length)
+          : 0;
+        const avgAlgo = completedList.length
+          ? Math.round(completedList.reduce((s, a) => s + Number(a.algo_score || 0), 0) / completedList.length)
+          : 0;
+        const totalStars = completedList.reduce((s, a) => s + Number(a.stars || 0), 0);
+        const minBlocks = successes.length ? Math.min(...successes.map(a => Number(a.blocks_used || 999))) : 0;
+        const usedLoop = g.attempts.some(a => a.used_loop);
+        const usedCondition = g.attempts.some(a => a.used_condition);
+        const lastError = (g.attempts.find(a => !a.is_success && a.error_message) || {}).error_message || 'Hata yok';
+
+        return {
+          ...g,
+          totalAttempts: total,
+          errorAttempts: errors,
+          successAttempts: successes.length,
+          missionBest,
+          avgScience,
+          avgAlgo,
+          totalStars,
+          minBlocks,
+          usedLoop,
+          usedCondition,
+          lastError
+        };
+      }).sort((a, b) => new Date(b.last_active_at) - new Date(a.last_active_at));
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    }
+
+    /* ----- TEACHER DASHBOARD RENDERING ----- */
+    let lastAggregatedData = [];
+
+    async function openTeacherDashboard() {
+      document.getElementById('teacherModal').classList.add('open');
+      if (appSession.teacher) {
+        document.getElementById('teacherWelcomeText').textContent =
+          `${appSession.teacher.full_name} (${appSession.teacher.email})${appSession.teacher.school_name ? ' • ' + appSession.teacher.school_name : ''}`;
+      }
+      await refreshTeacherDashboard();
+    }
+
+    async function refreshTeacherDashboard() {
+      const { groups, attempts } = await DataStore.fetchAllData();
+      lastAggregatedData = aggregateGroups(groups, attempts);
+
+      const totalGroups = lastAggregatedData.length;
+      const totalAttempts = attempts.length;
+      const totalErrors = attempts.filter(a => !a.is_success).length;
+      const scoredGroups = lastAggregatedData.filter(g => g.avgScience > 0);
+      const classAvg = scoredGroups.length
+        ? Math.round(scoredGroups.reduce((s, g) => s + g.avgScience, 0) / scoredGroups.length)
+        : 0;
+
+      document.getElementById('kpiGroups').textContent = totalGroups;
+      document.getElementById('kpiAttempts').textContent = totalAttempts;
+      document.getElementById('kpiErrors').textContent = totalErrors;
+      document.getElementById('kpiAvgScore').textContent = classAvg + ' / 100';
+
+      const tbody = document.getElementById('teacherGroupsTbody');
+      if (lastAggregatedData.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:#64748b; padding:18px;">Henüz kayıtlı grup çalışması yok. Öğrenciler "Grup No" girip simülasyonu çalıştırdıkça veriler burada canlı listelenir.</td></tr>';
+      } else {
+        tbody.innerHTML = lastAggregatedData.map(g => {
+          const mBadge = (id) => g.missionBest[id]
+            ? `<span class="pill-ok">G${id}: ${'★'.repeat(g.missionBest[id].stars)}</span>`
+            : `<span class="pill-wait">G${id}: -</span>`;
+          return `
+            <tr>
+              <td><strong>${escapeHtml(g.group_no)}</strong></td>
+              <td><div>${escapeHtml(g.class_name)}</div><div style="font-size:11px; color:#64748b;">${escapeHtml(g.student_names)}</div></td>
+              <td><strong>${g.totalAttempts}</strong></td>
+              <td><span class="${g.errorAttempts > 0 ? 'pill-err' : 'pill-ok'}">${g.errorAttempts}</span></td>
+              <td style="display:flex; gap:4px; flex-wrap:wrap;">${mBadge(1)} ${mBadge(2)} ${mBadge(3)}</td>
+              <td><strong>${g.avgScience}</strong></td>
+              <td><strong>${g.avgAlgo}</strong></td>
+              <td style="color:#d97706; font-weight:900;">⭐ ${g.totalStars} / 9</td>
+              <td style="white-space:nowrap;">
+                <button class="mini-btn" style="background:#eff6ff; border-color:#93c5fd; color:#1d4ed8;" onclick="openReportCardForGroup('${escapeHtml(g.group_no).replace(/'/g, "\\'")}')">📊 Karne</button>
+                <button class="mini-btn" style="background:#fef2f2; border-color:#fca5a5; color:#b91c1c;" onclick="deleteGroupRow('${escapeHtml(g.group_no).replace(/'/g, "\\'")}')">🗑️</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      renderTeacherClassChart(lastAggregatedData);
+    }
+
+    function renderTeacherClassChart(rows) {
+      const host = document.getElementById('teacherClassChart');
+      if (!rows.length) {
+        host.innerHTML = '<div style="font-size:12.5px; color:#64748b; padding:12px;">Grafik için en az bir grup verisi gereklidir.</div>';
+        return;
+      }
+      const maxBars = rows.slice(0, 8);
+      const w = 820, h = 190, padL = 40, padB = 34, padT = 16;
+      const chartH = h - padB - padT;
+      const slotW = (w - padL - 20) / maxBars.length;
+
+      let svg = `<svg viewBox="0 0 ${w} ${h}" style="width:100%; height:auto; display:block;">`;
+      [0, 50, 100].forEach(v => {
+        const y = padT + chartH - (v / 100) * chartH;
+        svg += `<line x1="${padL}" y1="${y}" x2="${w - 10}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="4 3"/>`;
+        svg += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#64748b" font-weight="700">${v}</text>`;
+      });
+
+      maxBars.forEach((g, i) => {
+        const cx = padL + i * slotW + slotW / 2;
+        const bw = Math.min(26, slotW * 0.28);
+        const hSci = (g.avgScience / 100) * chartH;
+        const hAlg = (g.avgAlgo / 100) * chartH;
+        svg += `<rect x="${cx - bw - 2}" y="${padT + chartH - hSci}" width="${bw}" height="${hSci}" rx="4" fill="#16a34a"/>`;
+        svg += `<rect x="${cx + 2}" y="${padT + chartH - hAlg}" width="${bw}" height="${hAlg}" rx="4" fill="#2563eb"/>`;
+        svg += `<text x="${cx}" y="${h - 10}" text-anchor="middle" font-size="11" fill="#1e293b" font-weight="800">${escapeHtml(g.group_no).slice(0, 12)}</text>`;
+      });
+      svg += `</svg>
+      <div style="display:flex; gap:16px; justify-content:center; font-size:12px; font-weight:800; margin-top:4px;">
+        <span style="color:#16a34a;">■ Fen Bilgisi Puanı</span>
+        <span style="color:#2563eb;">■ Algoritma Verimliliği</span>
+      </div>`;
+      host.innerHTML = svg;
+    }
+
+    window.deleteGroupRow = async function(groupNo) {
+      if (!confirm(`"${groupNo}" grubunun tüm kayıtlarını silmek istiyor musunuz?`)) return;
+      await DataStore.deleteGroup(groupNo);
+      await refreshTeacherDashboard();
+    };
+
+    /* ----- EXCEL (.XLS) EXPORT ----- */
+    function exportTeacherXLS() {
+      if (!lastAggregatedData.length) {
+        alert('Dışa aktarılacak grup verisi bulunamadı.');
+        return;
+      }
+
+      const headers = [
+        'Grup No', 'Sınıf', 'Öğrenci İsimleri', 'Toplam Deneme Sayısı',
+        'Başarılı Deneme Sayısı', 'Hatalı Deneme Sayısı',
+        'Görev 1 (Büyük Dolaşım)', 'Görev 2 (Küçük Dolaşım)', 'Görev 3 (Tam Tur)',
+        'Ortalama Fen Puanı', 'Ortalama Algoritma Puanı', 'Toplam Yıldız (9 Üzerinden)',
+        'En Az Blok Sayısı', 'Döngü Kullanımı', 'Koşul Kullanımı',
+        'Son Hata / Geri Bildirim', 'Son Aktivite Tarihi'
+      ];
+
+      const rowsHtml = lastAggregatedData.map(g => {
+        const mTxt = (id) => g.missionBest[id] ? `Tamamlandı (${g.missionBest[id].stars} Yıldız)` : 'Tamamlanmadı';
+        const dt = new Date(g.last_active_at).toLocaleString('tr-TR');
+        const cols = [
+          g.group_no, g.class_name, g.student_names, g.totalAttempts,
+          g.successAttempts, g.errorAttempts,
+          mTxt(1), mTxt(2), mTxt(3),
+          g.avgScience, g.avgAlgo, g.totalStars,
+          g.minBlocks || '-', g.usedLoop ? 'Evet' : 'Hayır', g.usedCondition ? 'Evet' : 'Hayır',
+          g.lastError, dt
+        ];
+        return '<tr>' + cols.map(c => `<td style="border:1px solid #cbd5e1; padding:6px;">${escapeHtml(c)}</td>`).join('') + '</tr>';
+      }).join('');
+
+      const excelHtml = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+        <head><meta charset="UTF-8" /></head>
+        <body>
+          <h2 style="font-family:Arial;">Dolaşım Sistemi Robot Simülasyonu — Öğretmen Etkinlik Raporu</h2>
+          <p style="font-family:Arial;">Oluşturulma Tarihi: ${new Date().toLocaleString('tr-TR')}</p>
+          <table style="border-collapse:collapse; font-family:Arial; font-size:12px;">
+            <thead>
+              <tr>${headers.map(h => `<th style="background:#1e3a8a; color:#ffffff; border:1px solid #1e3a8a; padding:8px;">${h}</th>`).join('')}</tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </body>
+        </html>`;
+
+      const blob = new Blob(['\ufeff' + excelHtml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const stamp = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `Dolasim_Sistemi_Grup_Raporu_${stamp}.xls`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    /* ----- GRAPHICAL STUDENT REPORT CARD (GRAFİKLİ KARNE) ----- */
+    window.openReportCardForGroup = async function(groupNo) {
+      const { groups, attempts } = await DataStore.fetchAllData();
+      const agg = aggregateGroups(groups, attempts);
+      const targetNo = groupNo || (appSession.group ? appSession.group.groupNo : null);
+      let g = agg.find(x => x.group_no === targetNo);
+
+      if (!g) {
+        g = {
+          group_no: targetNo || 'Misafir Grup',
+          class_name: appSession.group?.className || '7. Sınıf',
+          student_names: appSession.group?.studentNames || '-',
+          totalAttempts: 0, errorAttempts: 0, successAttempts: 0,
+          missionBest: { 1: null, 2: null, 3: null },
+          avgScience: 0, avgAlgo: 0, totalStars: 0,
+          usedLoop: false, usedCondition: false, attempts: []
+        };
+      }
+
+      document.getElementById('rcHeaderMeta').textContent =
+        `Grup No: ${g.group_no} • Sınıf: ${g.class_name} • Üyeler: ${g.student_names} • Tarih: ${new Date().toLocaleDateString('tr-TR')}`;
+
+      document.getElementById('rcKpiGrid').innerHTML = `
+        <div class="kpi-card"><div class="k-lbl">Toplam Deneme</div><div class="k-val">${g.totalAttempts}</div></div>
+        <div class="kpi-card"><div class="k-lbl">Hatalı Deneme</div><div class="k-val" style="color:#dc2626;">${g.errorAttempts}</div></div>
+        <div class="kpi-card"><div class="k-lbl">Fen / Algoritma Ort.</div><div class="k-val" style="color:#16a34a;">${g.avgScience} / ${g.avgAlgo}</div></div>
+        <div class="kpi-card"><div class="k-lbl">Toplam Yıldız</div><div class="k-val" style="color:#d97706;">⭐ ${g.totalStars} / 9</div></div>
+      `;
+
+      // Chart 1: SVG Bar Chart per Mission
+      const missions = [1, 2, 3].map(id => ({
+        label: `Görev ${id}`,
+        sci: g.missionBest[id] ? Number(g.missionBest[id].science_score) : 0,
+        alg: g.missionBest[id] ? Number(g.missionBest[id].algo_score) : 0
+      }));
+      const bw = 420, bh = 185, pL = 36, pB = 34, pT = 16, cH = bh - pB - pT;
+      let barSvg = `<svg viewBox="0 0 ${bw} ${bh}" style="width:100%; height:auto;">`;
+      [0, 50, 100].forEach(v => {
+        const y = pT + cH - (v / 100) * cH;
+        barSvg += `<line x1="${pL}" y1="${y}" x2="${bw - 12}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="4 3"/>`;
+        barSvg += `<text x="${pL - 6}" y="${y + 4}" text-anchor="end" font-size="11" fill="#64748b" font-weight="700">${v}</text>`;
+      });
+      missions.forEach((m, i) => {
+        const cx = pL + 65 + i * 120;
+        const h1 = (m.sci / 100) * cH;
+        const h2 = (m.alg / 100) * cH;
+        barSvg += `<rect x="${cx - 28}" y="${pT + cH - h1}" width="24" height="${h1}" rx="4" fill="#16a34a"/>`;
+        barSvg += `<text x="${cx - 16}" y="${pT + cH - h1 - 4}" text-anchor="middle" font-size="10" fill="#166534" font-weight="800">${m.sci}</text>`;
+        barSvg += `<rect x="${cx + 4}" y="${pT + cH - h2}" width="24" height="${h2}" rx="4" fill="#2563eb"/>`;
+        barSvg += `<text x="${cx + 16}" y="${pT + cH - h2 - 4}" text-anchor="middle" font-size="10" fill="#1e40af" font-weight="800">${m.alg}</text>`;
+        barSvg += `<text x="${cx}" y="${bh - 10}" text-anchor="middle" font-size="12" fill="#0f172a" font-weight="800">${m.label}</text>`;
+      });
+      barSvg += `</svg>
+      <div style="display:flex; gap:14px; justify-content:center; font-size:11.5px; font-weight:800;">
+        <span style="color:#16a34a;">■ Fen Bilgisi</span>
+        <span style="color:#2563eb;">■ Algoritma Verimliliği</span>
+      </div>`;
+      document.getElementById('rcBarChart').innerHTML = barSvg;
+
+      // Chart 2: SVG Donut Chart (Success vs Error Attempts)
+      const tot = Math.max(1, g.totalAttempts);
+      const okPct = g.totalAttempts ? Math.round((g.successAttempts / tot) * 100) : 0;
+      const r = 56, circ = 2 * Math.PI * r;
+      const okDash = (okPct / 100) * circ;
+      document.getElementById('rcDonutChart').innerHTML = `
+        <div style="display:flex; align-items:center; justify-content:center; gap:18px;">
+          <svg width="144" height="144" viewBox="0 0 144 144">
+            <circle cx="72" cy="72" r="${r}" fill="none" stroke="#fee2e2" stroke-width="18"/>
+            <circle cx="72" cy="72" r="${r}" fill="none" stroke="#16a34a" stroke-width="18"
+              stroke-dasharray="${okDash} ${circ}" transform="rotate(-90 72 72)" stroke-linecap="round"/>
+            <text x="72" y="68" text-anchor="middle" font-size="22" font-weight="900" fill="#0f172a">%${okPct}</text>
+            <text x="72" y="86" text-anchor="middle" font-size="11" font-weight="700" fill="#64748b">Başarı</text>
+          </svg>
+          <div style="font-size:12.5px; font-weight:800; line-height:1.8;">
+            <div style="color:#16a34a;">✅ Başarılı: ${g.successAttempts}</div>
+            <div style="color:#dc2626;">❌ Hatalı: ${g.errorAttempts}</div>
+            <div style="color:#334155;">📋 Toplam: ${g.totalAttempts}</div>
+          </div>
+        </div>
+      `;
+
+      // Kazanımlar Grid
+      const kazanimlar = [
+        { title: 'Büyük Kan Dolaşımı (Vücut Rotası)', done: Boolean(g.missionBest[1]), desc: 'Sol karıncık → Vücut hücreleri (madde alışverişi) → Sağ kulakçık.' },
+        { title: 'Küçük Kan Dolaşımı (Akciğer Rotası)', done: Boolean(g.missionBest[2]), desc: 'Sağ karıncık → Akciğerler (gaz değişimi) → Sol kulakçık.' },
+        { title: 'Kesintisiz Dolaşım & Tam Tur', done: Boolean(g.missionBest[3]), desc: 'Büyük ve küçük kan dolaşımını tek algoritmada birleştirme.' },
+        { title: 'Döngü, Koşul ve Hata Ayıklama', done: g.usedLoop || g.usedCondition, desc: `Döngü: ${g.usedLoop ? 'Kullanıldı ✅' : 'Henüz yok'} • Koşul: ${g.usedCondition ? 'Kullanıldı ✅' : 'Henüz yok'}` }
+      ];
+      document.getElementById('rcKazanimGrid').innerHTML = kazanimlar.map(k => `
+        <div class="kazanim-item ${k.done ? 'done' : ''}">
+          <div style="font-weight:900; color:#0f172a; margin-bottom:3px;">${k.done ? '✅' : '⏳'} ${k.title}</div>
+          <div style="color:#475569; font-size:12px;">${k.desc}</div>
+        </div>
+      `).join('');
+
+      // History Table
+      const hTbody = document.getElementById('rcHistoryTbody');
+      if (!g.attempts.length) {
+        hTbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#64748b; padding:14px;">Henüz simülasyon denemesi kaydedilmedi.</td></tr>';
+      } else {
+        hTbody.innerHTML = g.attempts.slice(0, 15).map(a => `
+          <tr>
+            <td>${new Date(a.created_at).toLocaleString('tr-TR')}</td>
+            <td><strong>Görev ${a.mission_id}</strong></td>
+            <td>${a.is_success ? '<span class="pill-ok">Başarılı</span>' : '<span class="pill-err">Hatalı</span>'}</td>
+            <td>${a.blocks_used}</td>
+            <td>${a.is_success ? `${a.science_score} / ${a.algo_score}` : '-'}</td>
+            <td style="font-size:11.5px; color:#475569;">${escapeHtml(a.is_success ? `Görev ${a.stars} yıldızla tamamlandı.` : a.error_message)}</td>
+          </tr>
+        `).join('');
+      }
+
+      document.getElementById('reportCardModal').classList.add('open');
+    };
+
+    /* ----- PORTAL & BUTTON EVENT BINDINGS ----- */
+    function setActiveGroupUI(groupObj) {
+      appSession.group = groupObj;
+      lsSet(LS_KEYS.activeGroup, groupObj);
+      document.getElementById('activeGroupLabel').textContent = groupObj ? groupObj.groupNo : 'Grup Seçilmedi';
+    }
+
+    document.getElementById('tabStudentPortal').addEventListener('click', () => {
+      document.getElementById('tabStudentPortal').classList.add('active');
+      document.getElementById('tabTeacherPortal').classList.remove('active');
+      document.getElementById('studentPortalPane').style.display = 'block';
+      document.getElementById('teacherPortalPane').style.display = 'none';
+    });
+
+    document.getElementById('tabTeacherPortal').addEventListener('click', () => {
+      document.getElementById('tabTeacherPortal').classList.add('active');
+      document.getElementById('tabStudentPortal').classList.remove('active');
+      document.getElementById('teacherPortalPane').style.display = 'block';
+      document.getElementById('studentPortalPane').style.display = 'none';
+    });
+
+    document.getElementById('subTeacherLogin').addEventListener('click', () => {
+      appSession.teacherAuthMode = 'login';
+      document.getElementById('subTeacherLogin').classList.add('active');
+      document.getElementById('subTeacherRegister').classList.remove('active');
+      document.getElementById('teacherRegisterFields').style.display = 'none';
+      document.getElementById('teacherSubmitBtn').textContent = '🔐 Öğretmen Paneline Giriş Yap';
+      document.getElementById('teacherAuthMsg').className = 'auth-msg';
+    });
+
+    document.getElementById('subTeacherRegister').addEventListener('click', () => {
+      appSession.teacherAuthMode = 'register';
+      document.getElementById('subTeacherRegister').classList.add('active');
+      document.getElementById('subTeacherLogin').classList.remove('active');
+      document.getElementById('teacherRegisterFields').style.display = 'block';
+      document.getElementById('teacherSubmitBtn').textContent = '📝 Öğretmen Hesabı Oluştur';
+      document.getElementById('teacherAuthMsg').className = 'auth-msg';
+    });
+
+    document.getElementById('studentStartBtn').addEventListener('click', async () => {
+      const groupNo = document.getElementById('inpGroupNo').value.trim();
+      const className = document.getElementById('inpClassName').value.trim() || '7. Sınıf';
+      const studentNames = document.getElementById('inpStudentNames').value.trim();
+      const msgEl = document.getElementById('studentAuthMsg');
+
+      if (!groupNo) {
+        msgEl.textContent = 'Lütfen devam etmek için Grup No giriniz (Örn: Grup 1).';
+        msgEl.className = 'auth-msg error';
+        return;
+      }
+      msgEl.className = 'auth-msg';
+      const groupObj = { groupNo, className, studentNames };
+      setActiveGroupUI(groupObj);
+      await DataStore.registerGroup(groupObj);
+      document.getElementById('entryModal').classList.remove('open');
+      playSnapSound();
+    });
+
+    document.getElementById('teacherSubmitBtn').addEventListener('click', async () => {
+      const email = document.getElementById('inpTeacherEmail').value.trim();
+      const password = document.getElementById('inpTeacherPass').value;
+      const fullName = document.getElementById('inpTeacherName').value.trim();
+      const schoolName = document.getElementById('inpTeacherSchool').value.trim();
+      const msgEl = document.getElementById('teacherAuthMsg');
+
+      if (!email || password.length < 4) {
+        msgEl.textContent = 'Lütfen geçerli bir e-posta adresi ve en az 4 karakterli şifre girin.';
+        msgEl.className = 'auth-msg error';
+        return;
+      }
+      if (appSession.teacherAuthMode === 'register' && !fullName) {
+        msgEl.textContent = 'Lütfen Ad Soyad alanını doldurun.';
+        msgEl.className = 'auth-msg error';
+        return;
+      }
+
+      const res = await DataStore.teacherAuth(appSession.teacherAuthMode, { email, password, fullName, schoolName });
+      if (!res.ok) {
+        msgEl.textContent = res.error;
+        msgEl.className = 'auth-msg error';
+        return;
+      }
+      appSession.teacher = res.teacher;
+      lsSet(LS_KEYS.activeTeacher, res.teacher);
+      msgEl.className = 'auth-msg';
+      document.getElementById('entryModal').classList.remove('open');
+      await openTeacherDashboard();
+    });
+
+    document.getElementById('activeGroupPill').addEventListener('click', () => {
+      document.getElementById('tabStudentPortal').click();
+      if (appSession.group) {
+        document.getElementById('inpGroupNo').value = appSession.group.groupNo;
+        document.getElementById('inpClassName').value = appSession.group.className;
+        document.getElementById('inpStudentNames').value = appSession.group.studentNames || '';
+      }
+      document.getElementById('entryModal').classList.add('open');
+    });
+
+    document.getElementById('openTeacherBtn').addEventListener('click', () => {
+      if (appSession.teacher) {
+        openTeacherDashboard();
+      } else {
+        document.getElementById('tabTeacherPortal').click();
+        document.getElementById('entryModal').classList.add('open');
+      }
+    });
+
+    document.getElementById('openMyReportBtn').addEventListener('click', () => {
+      openReportCardForGroup(appSession.group?.groupNo);
+    });
+
+    document.getElementById('modalReportBtn').addEventListener('click', () => {
+      document.getElementById('victoryModal').classList.remove('open');
+      openReportCardForGroup(appSession.group?.groupNo);
+    });
+
+    document.getElementById('exportXlsBtn').addEventListener('click', exportTeacherXLS);
+    document.getElementById('refreshDashBtn').addEventListener('click', refreshTeacherDashboard);
+    document.getElementById('teacherCloseBtn').addEventListener('click', () => {
+      document.getElementById('teacherModal').classList.remove('open');
+    });
+    document.getElementById('teacherLogoutBtn').addEventListener('click', () => {
+      appSession.teacher = null;
+      localStorage.removeItem(LS_KEYS.activeTeacher);
+      document.getElementById('teacherModal').classList.remove('open');
+      document.getElementById('tabTeacherPortal').click();
+      document.getElementById('entryModal').classList.add('open');
+    });
+
+    document.getElementById('closeReportCardBtn').addEventListener('click', () => {
+      document.getElementById('reportCardModal').classList.remove('open');
+    });
+    document.getElementById('printReportBtn').addEventListener('click', () => window.print());
+
+    // Restore session if already logged in
+    const savedGroup = lsGet(LS_KEYS.activeGroup, null);
+    const savedTeacher = lsGet(LS_KEYS.activeTeacher, null);
+    if (savedTeacher) appSession.teacher = savedTeacher;
+    if (savedGroup && savedGroup.groupNo) {
+      setActiveGroupUI(savedGroup);
+      document.getElementById('entryModal').classList.remove('open');
+    }
+    updateDbBadges();
+  </script>
+</body>
+</html>
