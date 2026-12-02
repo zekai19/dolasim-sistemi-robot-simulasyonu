@@ -3,7 +3,6 @@ const {
   getPool,
   ensureSchema,
   getAuthenticatedUser,
-  getUserQuota,
   sendJson
 } = require('./_db');
 
@@ -24,28 +23,10 @@ module.exports = async function handler(req, res) {
 
     const pool = getPool();
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
-    const quota = await getUserQuota(user.id, user.daily_limit);
 
-    // Pre-check mode (called right before starting a simulation run)
+    // Unlimited attempts allowed for all authenticated users
     if (body.checkOnly) {
-      if (quota.exceeded) {
-        return sendJson(res, 429, {
-          ok: false,
-          quotaExceeded: true,
-          quota,
-          error: `Günlük simülasyon kullanım kotanız (${quota.usedToday}/${quota.dailyLimit}) doldu! Yeni haklarınız ${quota.resetLabel} yenilenecektir.`
-        });
-      }
-      return sendJson(res, 200, { ok: true, quota });
-    }
-
-    if (quota.exceeded) {
-      return sendJson(res, 429, {
-        ok: false,
-        quotaExceeded: true,
-        quota,
-        error: `Günlük simülasyon kullanım kotanız (${quota.usedToday}/${quota.dailyLimit}) doldu! Yeni haklarınız ${quota.resetLabel} yenilenecektir.`
-      });
+      return sendJson(res, 200, { ok: true, unlimited: true });
     }
 
     const groupNo = String(body.groupNo || user.group_no || user.full_name || 'Grup').trim();
@@ -82,8 +63,7 @@ module.exports = async function handler(req, res) {
       ]
     );
 
-    const updatedQuota = await getUserQuota(user.id, user.daily_limit);
-    return sendJson(res, 201, { ok: true, mode: 'vercel-postgres', attempt: inserted.rows[0], quota: updatedQuota });
+    return sendJson(res, 201, { ok: true, mode: 'vercel-postgres', attempt: inserted.rows[0] });
   } catch (err) {
     console.error('Attempts error:', err);
     return sendJson(res, 500, { ok: false, error: 'Kayıt hatası: ' + err.message });
